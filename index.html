@@ -3,1147 +3,2395 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>HS Automation | Multi-Plant OHS Risk Profile & Risk Grid System</title>
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<title>HS Automation Solutions</title>
+
 <style>
-  :root {
-    --bg: #0b1120;
-    --surface: #111827;
-    --surface-2: #1e293b;
-    --border: #334155;
-    --text: #f8fafc;
-    --text-muted: #94a3b8;
-    --accent: #38bdf8;
-    --accent-hover: #0284c7;
-    --red: #ef4444;
-    --red-bg: rgba(239, 68, 68, 0.16);
-    --amber: #f59e0b;
-    --amber-bg: rgba(245, 158, 11, 0.16);
-    --green: #10b981;
-    --green-bg: rgba(16, 185, 129, 0.16);
-    --radius: 10px;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
-  body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Segoe UI',sans-serif;
+scroll-behavior:smooth;
+}
 
-  header {
-    background: linear-gradient(90deg, #0f172a 0%, #1e293b 100%);
-    border-bottom: 1px solid var(--border);
-    padding: 12px 24px;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    position: sticky;
-    top: 0;
-    z-index: 100;
-  }
-  .brand { display: flex; align-items: center; gap: 12px; }
-  .brand-badge {
-    background: var(--accent); color: #0f172a; font-weight: 800;
-    padding: 6px 10px; border-radius: 6px; font-size: 13px; letter-spacing: 0.5px;
-  }
-  .brand h1 { font-size: 17px; font-weight: 700; letter-spacing: -0.2px; }
+body{
+background:#071426;
+color:white;
+}
 
-  .controls-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-  select, input, textarea {
-    background: var(--surface); border: 1px solid var(--border); color: var(--text);
-    padding: 7px 11px; border-radius: 6px; font-size: 13px; outline: none;
-  }
-  select:focus, input:focus, textarea:focus { border-color: var(--accent); }
-  .plant-selector {
-    background: #0f172a; border: 1.5px solid var(--accent); font-weight: 700; color: var(--accent);
-    padding: 7px 14px;
-  }
+/* Top Scroll Progress Bar */
+.scroll-progress-wrap{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:3px;
+background:rgba(255,255,255,.06);
+z-index:1200;
+}
 
-  .btn {
-    padding: 7px 14px; border-radius: 6px; border: none; font-size: 13px;
-    font-weight: 600; cursor: pointer; transition: 0.15s; display: inline-flex; align-items: center; gap: 6px;
-  }
-  .btn-primary { background: var(--accent); color: #0f172a; }
-  .btn-primary:hover { background: var(--accent-hover); color: #fff; }
-  .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
-  .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
-  .btn-sm { padding: 4px 9px; font-size: 12px; }
+.scroll-progress-bar{
+height:100%;
+width:0%;
+background:linear-gradient(90deg,#00d4ff,#38bdf8,#a5f3fc);
+transition:width .1s linear;
+}
 
-  .sync-pill {
-    display: inline-flex; align-items: center; gap: 6px; font-size: 11px;
-    padding: 4px 10px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border);
-  }
-  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--amber); }
-  .dot.online { background: var(--green); box-shadow: 0 0 8px var(--green); }
+/* Navbar & Mobile Menu */
+nav{
+position:fixed;
+width:100%;
+top:3px;
+background:rgba(0,0,0,.82);
+backdrop-filter: blur(10px);
+padding:14px 8%;
+display:flex;
+justify-content:space-between;
+align-items:center;
+z-index:1000;
+border-bottom:1px solid rgba(255,255,255,.06);
+}
 
-  nav.tabs {
-    display: flex; gap: 4px; padding: 10px 24px 0; background: #0f172a;
-    border-bottom: 1px solid var(--border); overflow-x: auto;
-  }
-  nav.tabs button {
-    background: transparent; border: none; color: var(--text-muted);
-    padding: 10px 16px; font-size: 13px; font-weight: 600; cursor: pointer;
-    border-bottom: 2px solid transparent; white-space: nowrap;
-  }
-  nav.tabs button.active { color: var(--accent); border-bottom-color: var(--accent); background: rgba(56,189,248,0.06); }
+.logo{
+font-size:24px;
+font-weight:bold;
+color:#00d4ff;
+letter-spacing:.3px;
+}
 
-  main { padding: 20px 24px; max-width: 1550px; width: 100%; margin: 0 auto; flex: 1; }
-  .view { display: none; }
-  .view.active { display: block; }
+nav ul{
+display:flex;
+align-items:center;
+list-style:none;
+gap:20px;
+}
 
-  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 20px; }
-  .kpi-card {
-    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-    padding: 16px; position: relative; overflow: hidden;
-  }
-  .kpi-card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--accent); }
-  .kpi-card.red::before { background: var(--red); }
-  .kpi-card.amber::before { background: var(--amber); }
-  .kpi-card.green::before { background: var(--green); }
-  .kpi-label { font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
-  .kpi-value { font-size: 28px; font-weight: 800; margin: 6px 0 4px; }
-  .kpi-sub { font-size: 12px; color: var(--text-muted); }
+nav a{
+text-decoration:none;
+color:white;
+font-weight:500;
+font-size:15px;
+transition:.25s;
+}
 
-  .panel {
-    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-    padding: 16px; margin-bottom: 20px;
-  }
-  .panel-header {
-    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-    gap: 10px; margin-bottom: 14px;
-  }
-  .panel-title { font-size: 15px; font-weight: 700; }
-  .table-wrap { overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-  th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; }
-  th { background: var(--surface-2); color: var(--text-muted); font-weight: 700; white-space: nowrap; }
-  tr:hover td { background: rgba(255,255,255,0.02); }
-  .num { text-align: right; font-variant-numeric: tabular-nums; }
+nav a:hover{
+color:#00d4ff;
+}
 
-  .badge { padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; display: inline-block; }
-  .badge-red { background: var(--red-bg); color: #fca5a5; border: 1px solid rgba(239,68,68,0.4); }
-  .badge-amber { background: var(--amber-bg); color: #fcd34d; border: 1px solid rgba(245,158,11,0.4); }
-  .badge-green { background: var(--green-bg); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.4); }
-  .badge-plant { background: rgba(56,189,248,0.15); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.35); }
+.menu-toggle{
+display:none;
+background:rgba(0,212,255,.12);
+color:#00d4ff;
+border:1px solid rgba(0,212,255,.4);
+border-radius:8px;
+width:42px;
+height:38px;
+font-size:22px;
+line-height:1;
+cursor:pointer;
+align-items:center;
+justify-content:center;
+}
 
-  .charts-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 16px; margin-bottom: 20px; }
-  .chart-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; height: 310px; }
+.mobile-menu{
+display:none;
+position:fixed;
+top:70px;
+left:0;
+right:0;
+background:rgba(6,18,34,.97);
+backdrop-filter:blur(12px);
+border-bottom:1px solid rgba(0,212,255,.25);
+padding:16px 8% 22px;
+z-index:999;
+flex-direction:column;
+gap:12px;
+box-shadow:0 16px 32px rgba(0,0,0,.5);
+}
 
-  .modal-backdrop {
-    position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78);
-    display: none; align-items: center; justify-content: center; z-index: 200; padding: 16px;
-  }
-  .modal-backdrop.open { display: flex; }
-  .modal {
-    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
-    max-width: 640px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 20px;
-  }
-  .modal h3 { margin-bottom: 14px; font-size: 16px; }
-  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .form-group { display: flex; flex-direction: column; gap: 5px; }
-  .form-group.full { grid-column: 1 / -1; }
-  .form-group label { font-size: 12px; color: var(--text-muted); font-weight: 600; }
-  .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
+.mobile-menu.open{
+display:flex;
+}
 
-  .info-banner {
-    background: var(--surface); border: 1px solid var(--border);
-    padding: 10px 14px; border-radius: 8px; font-size: 12.5px; margin-bottom: 16px;
-    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
-  }
+.mobile-menu a{
+color:white;
+text-decoration:none;
+font-size:16px;
+font-weight:500;
+padding:8px 4px;
+border-bottom:1px solid rgba(255,255,255,.06);
+}
+
+.mobile-menu a:last-child{
+border-bottom:none;
+}
+
+.mobile-menu a:hover{
+color:#00d4ff;
+}
+
+.hero{
+height:100vh;
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+text-align:center;
+padding:20px;
+background:linear-gradient(rgba(0,0,0,.62),rgba(0,0,0,.76)),
+url('https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1500&q=80');
+background-size:cover;
+background-position:center;
+}
+
+.hero h1{
+font-size:60px;
+margin-bottom:15px;
+}
+
+.hero p{
+font-size:22px;
+max-width:800px;
+}
+
+.hero-actions{
+display:flex;
+flex-wrap:wrap;
+justify-content:center;
+gap:15px;
+margin-top:28px;
+}
+
+.btn{
+display:inline-block;
+padding:10px 20px;
+background:#00d4ff;
+color:#071426;
+border-radius:50px;
+text-decoration:none;
+font-weight:bold;
+border:none;
+cursor:pointer;
+font-size:13px;
+transition:.25s;
+}
+
+.btn:hover{
+transform:translateY(-2px);
+box-shadow:0 8px 20px rgba(0,212,255,.35);
+}
+
+.btn:disabled{
+opacity:.65;
+cursor:not-allowed;
+transform:none;
+}
+
+.btn-ghost{
+display:inline-block;
+padding:10px 16px;
+background:transparent;
+color:#00d4ff;
+border:1px solid rgba(0,212,255,.45);
+border-radius:50px;
+text-decoration:none;
+font-weight:600;
+cursor:pointer;
+font-size:13px;
+transition:.25s;
+}
+
+.btn-ghost:hover{
+background:rgba(0,212,255,.14);
+border-color:#00d4ff;
+}
+
+.btn-outline{
+display:inline-block;
+padding:12px 26px;
+background:rgba(16,35,61,.85);
+color:#00d4ff;
+border:2px solid #00d4ff;
+border-radius:50px;
+text-decoration:none;
+font-weight:bold;
+transition:.25s;
+}
+
+.btn-outline:hover{
+background:#00d4ff;
+color:#071426;
+transform:translateY(-2px);
+}
+
+section{
+padding:80px 10%;
+scroll-margin-top:75px;
+}
+
+.section-title{
+text-align:center;
+font-size:40px;
+margin-bottom:40px;
+color:#00d4ff;
+}
+
+.about{
+text-align:center;
+line-height:1.8;
+font-size:18px;
+}
+
+.stats{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+gap:20px;
+margin-top:30px;
+}
+
+.stat-box{
+background:#10233d;
+padding:30px;
+border-radius:15px;
+text-align:center;
+}
+
+.stat{
+font-size:42px;
+font-weight:bold;
+color:#00d4ff;
+}
+
+.demo-box{
+background:linear-gradient(135deg,#0f2442,#13315c);
+border:1px solid rgba(0,212,255,.35);
+border-radius:20px;
+padding:36px;
+display:grid;
+grid-template-columns:1.4fr 0.8fr;
+gap:28px;
+align-items:center;
+box-shadow:0 12px 30px rgba(0,0,0,.35);
+}
+
+.demo-tag{
+display:inline-block;
+background:rgba(0,212,255,.15);
+color:#00d4ff;
+border:1px solid rgba(0,212,255,.4);
+padding:5px 14px;
+border-radius:50px;
+font-size:13px;
+font-weight:600;
+margin-bottom:14px;
+}
+
+.demo-box h3{
+font-size:28px;
+margin-bottom:12px;
+color:white;
+}
+
+.demo-box p{
+color:#cbd5e1;
+line-height:1.7;
+margin-bottom:16px;
+}
+
+.demo-steps{
+list-style:none;
+display:grid;
+gap:8px;
+color:#e2e8f0;
+font-size:15px;
+}
+
+.demo-cta-panel{
+background:#08162a;
+border-radius:16px;
+padding:26px;
+text-align:center;
+border:1px solid rgba(255,255,255,.08);
+}
+
+.demo-cta-panel h4{
+color:#00d4ff;
+font-size:20px;
+margin-bottom:10px;
+}
+
+.demo-cta-panel p{
+font-size:14px;
+color:#94a3b8;
+margin-bottom:18px;
+}
+
+.services{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+gap:25px;
+}
+
+.card{
+background:#0f213b;
+padding:25px;
+border-radius:15px;
+transition:.3s;
+}
+
+.card:hover{
+transform:translateY(-10px);
+}
+
+.card h3{
+color:#00d4ff;
+margin-bottom:10px;
+}
+
+/* Filter Bar & Search Box */
+.project-controls{
+background:#0e203a;
+border:1px solid rgba(0,212,255,.18);
+border-radius:18px;
+padding:20px 22px;
+margin-bottom:28px;
+display:flex;
+flex-direction:column;
+gap:16px;
+}
+
+.search-row{
+display:flex;
+gap:10px;
+align-items:center;
+flex-wrap:wrap;
+}
+
+.search-input-wrap{
+position:relative;
+flex:1;
+min-width:220px;
+}
+
+.search-input{
+width:100%;
+padding:12px 16px;
+background:#071426;
+color:white;
+border:1px solid rgba(0,212,255,.32);
+border-radius:12px;
+font-size:14px;
+outline:none;
+transition:.2s;
+}
+
+.search-input::placeholder{
+color:#64748b;
+}
+
+.search-input:focus{
+border-color:#00d4ff;
+box-shadow:0 0 0 3px rgba(0,212,255,.14);
+}
+
+.clear-search-btn{
+background:rgba(255,255,255,.08);
+color:#cbd5e1;
+border:1px solid rgba(255,255,255,.14);
+padding:11px 16px;
+border-radius:12px;
+font-size:13px;
+font-weight:600;
+cursor:pointer;
+transition:.2s;
+}
+
+.clear-search-btn:hover{
+background:rgba(255,255,255,.16);
+color:white;
+}
+
+.filter-pills{
+display:flex;
+flex-wrap:wrap;
+gap:10px;
+align-items:center;
+}
+
+.filter-btn{
+background:#08172c;
+color:#cbd5e1;
+border:1px solid rgba(0,212,255,.22);
+padding:7px 15px;
+border-radius:999px;
+font-size:13px;
+font-weight:600;
+cursor:pointer;
+transition:.2s;
+}
+
+.filter-btn:hover{
+border-color:#00d4ff;
+color:white;
+}
+
+.filter-btn.active{
+background:#00d4ff;
+color:#071426;
+border-color:#00d4ff;
+box-shadow:0 6px 16px rgba(0,212,255,.28);
+}
+
+.result-count{
+font-size:13px;
+color:#94a3b8;
+}
+
+/* Interactive Projects Grid with Per-Project Max 5 Image Slideshow */
+.projects{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(320px,1fr));
+gap:26px;
+}
+
+.project{
+position:relative;
+background:linear-gradient(160deg,#10233d 0%,#0b192e 100%);
+border:1px solid rgba(0,212,255,.2);
+border-radius:18px;
+overflow:hidden;
+display:flex;
+flex-direction:column;
+justify-content:space-between;
+cursor:pointer;
+transition:transform .28s ease, border-color .28s ease, box-shadow .28s ease;
+}
+
+.project.featured{
+border-color:rgba(250, 204, 21, .65);
+box-shadow:0 12px 28px rgba(0,0,0,.42), 0 0 0 1px rgba(250, 204, 21, .22);
+}
+
+.project:hover{
+transform:translateY(-8px);
+border-color:rgba(0,212,255,.72);
+box-shadow:0 18px 36px rgba(0,0,0,.5), 0 0 0 1px rgba(0,212,255,.22);
+}
+
+.featured-ribbon{
+position:absolute;
+top:10px;
+left:10px;
+z-index:2;
+background:linear-gradient(135deg,#facc15,#eab308);
+color:#071426;
+padding:4px 10px;
+border-radius:999px;
+font-size:11px;
+font-weight:800;
+box-shadow:0 4px 12px rgba(0,0,0,.35);
+}
+
+.featured-inline-pill{
+display:inline-flex;
+align-items:center;
+gap:4px;
+background:rgba(250, 204, 21, .16);
+color:#fde047;
+border:1px solid rgba(250, 204, 21, .45);
+padding:3px 10px;
+border-radius:999px;
+font-size:11px;
+font-weight:700;
+}
+
+.card-slider{
+position:relative;
+width:100%;
+height:210px;
+background:#08162a;
+overflow:hidden;
+}
+
+.card-slider img{
+width:100%;
+height:100%;
+object-fit:cover;
+display:block;
+transition:opacity .35s ease, transform .45s ease;
+}
+
+.project:hover .card-slider img{
+transform:scale(1.03);
+}
+
+.card-slider img.fade{
+opacity:.3;
+}
+
+.card-slide-badge{
+position:absolute;
+top:10px;
+right:10px;
+background:rgba(7,20,38,.82);
+border:1px solid rgba(0,212,255,.35);
+color:#e2e8f0;
+padding:3px 9px;
+border-radius:999px;
+font-size:11px;
+font-weight:700;
+}
+
+.card-slide-btn{
+position:absolute;
+top:50%;
+transform:translateY(-50%);
+width:32px;
+height:32px;
+border-radius:50%;
+border:1px solid rgba(0,212,255,.4);
+background:rgba(7,20,38,.78);
+color:#00d4ff;
+font-size:18px;
+line-height:1;
+cursor:pointer;
+display:flex;
+align-items:center;
+justify-content:center;
+transition:.2s;
+}
+
+.card-slide-btn:hover{
+background:#00d4ff;
+color:#071426;
+}
+
+.card-slide-btn.prev{left:10px;}
+.card-slide-btn.next{right:10px;}
+
+.card-slide-dots{
+position:absolute;
+bottom:9px;
+left:50%;
+transform:translateX(-50%);
+display:flex;
+gap:6px;
+background:rgba(7,20,38,.65);
+padding:4px 8px;
+border-radius:999px;
+}
+
+.card-dot{
+width:7px;
+height:7px;
+border-radius:50%;
+border:none;
+background:#47648f;
+cursor:pointer;
+padding:0;
+transition:.2s;
+}
+
+.card-dot.active{
+width:16px;
+border-radius:999px;
+background:#00d4ff;
+}
+
+.project-body{
+padding:22px 24px 24px;
+display:flex;
+flex-direction:column;
+justify-content:space-between;
+flex:1;
+}
+
+.project-top{
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:10px;
+margin-bottom:14px;
+flex-wrap:wrap;
+}
+
+.project-top-right{
+display:flex;
+align-items:center;
+gap:8px;
+flex-wrap:wrap;
+}
+
+.project-index{
+font-size:12px;
+font-weight:700;
+letter-spacing:.08em;
+color:#64748b;
+}
+
+.tech-badge{
+display:inline-block;
+background:rgba(0,212,255,.12);
+color:#00d4ff;
+border:1px solid rgba(0,212,255,.32);
+padding:4px 12px;
+border-radius:999px;
+font-size:12px;
+font-weight:600;
+}
+
+.project-content h3{
+margin-bottom:10px;
+color:white;
+font-size:21px;
+line-height:1.35;
+transition:color .2s;
+}
+
+.project:hover .project-content h3{
+color:#00d4ff;
+}
+
+.project-summary{
+color:#94a3b8;
+font-size:14px;
+line-height:1.65;
+display:-webkit-box;
+-webkit-line-clamp:3;
+-webkit-box-orient:vertical;
+overflow:hidden;
+}
+
+.project-actions{
+display:flex;
+flex-wrap:wrap;
+align-items:center;
+gap:10px;
+margin-top:22px;
+padding-top:16px;
+border-top:1px solid rgba(255,255,255,.07);
+}
+
+.empty-state{
+grid-column:1 / -1;
+text-align:center;
+background:#0f233e;
+border:1px dashed rgba(0,212,255,.35);
+border-radius:16px;
+padding:36px 20px;
+color:#cbd5e1;
+}
+
+/* Modals (Quick Preview & Give Feedback) */
+.modal-backdrop{
+position:fixed;
+inset:0;
+background:rgba(2,8,18,.78);
+backdrop-filter:blur(6px);
+display:none;
+justify-content:center;
+align-items:center;
+padding:20px;
+z-index:2000;
+}
+
+.modal-backdrop.active{
+display:flex;
+}
+
+.modal-card{
+background:#0f233e;
+border:1px solid rgba(0,212,255,.35);
+border-radius:20px;
+max-width:640px;
+width:100%;
+padding:30px;
+box-shadow:0 20px 50px rgba(0,0,0,.6);
+animation:popIn .2s ease;
+}
+
+@keyframes popIn{
+from{opacity:0;transform:scale(.96);}
+to{opacity:1;transform:scale(1);}
+}
+
+.modal-header{
+display:flex;
+justify-content:space-between;
+align-items:flex-start;
+gap:15px;
+margin-bottom:14px;
+}
+
+.modal-header h3{
+font-size:24px;
+color:white;
+}
+
+.modal-close{
+background:rgba(255,255,255,.08);
+color:#cbd5e1;
+border:none;
+width:34px;
+height:34px;
+border-radius:50%;
+font-size:18px;
+cursor:pointer;
+flex-shrink:0;
+}
+
+.modal-close:hover{
+background:rgba(255,255,255,.18);
+color:white;
+}
+
+.modal-body{
+color:#cbd5e1;
+font-size:15px;
+line-height:1.75;
+white-space:pre-line;
+max-height:55vh;
+overflow-y:auto;
+margin:16px 0 22px;
+}
+
+.modal-footer{
+display:flex;
+justify-content:flex-end;
+gap:10px;
+flex-wrap:wrap;
+}
+
+.feedback-form input,
+.feedback-form select,
+.feedback-form textarea{
+width:100%;
+padding:11px 14px;
+margin-bottom:12px;
+border:1px solid rgba(255,255,255,.15);
+border-radius:10px;
+background:#071426;
+color:white;
+font-size:14px;
+font-family:'Segoe UI',sans-serif;
+outline:none;
+}
+
+.feedback-form input:focus,
+.feedback-form select:focus,
+.feedback-form textarea:focus{
+border-color:#00d4ff;
+}
+
+.skills{
+display:grid;
+gap:20px;
+}
+
+.skill{
+margin-bottom:15px;
+}
+
+.skill-name{
+margin-bottom:5px;
+}
+
+.bar{
+background:#1e3558;
+height:20px;
+border-radius:20px;
+overflow:hidden;
+}
+
+.fill{
+height:100%;
+background:#00d4ff;
+}
+
+/* Testimonials */
+.testimonials-top{
+display:flex;
+justify-content:flex-end;
+margin-bottom:22px;
+}
+
+.testimonials-grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+gap:24px;
+}
+
+.testimonial-card{
+background:linear-gradient(160deg,#0f233e 0%,#0b192e 100%);
+border:1px solid rgba(0,212,255,.2);
+border-radius:18px;
+padding:26px;
+display:flex;
+flex-direction:column;
+justify-content:space-between;
+gap:18px;
+transition:.25s;
+}
+
+.testimonial-card:hover{
+transform:translateY(-6px);
+border-color:rgba(0,212,255,.55);
+}
+
+.testimonial-stars{
+color:#facc15;
+font-size:14px;
+letter-spacing:2px;
+margin-bottom:8px;
+}
+
+.testimonial-quote{
+color:#e2e8f0;
+font-size:15px;
+line-height:1.75;
+font-style:italic;
+}
+
+.testimonial-author{
+border-top:1px solid rgba(255,255,255,.08);
+padding-top:12px;
+}
+
+.testimonial-name{
+font-weight:700;
+color:#00d4ff;
+font-size:15px;
+}
+
+.testimonial-role{
+color:#94a3b8;
+font-size:13px;
+margin-top:2px;
+}
+
+/* Contact Form & Feedback Banner */
+.contact-form{
+max-width:700px;
+margin:auto;
+}
+
+.contact-form input,
+.contact-form textarea{
+width:100%;
+padding:12px 14px;
+margin-bottom:14px;
+border:2px solid transparent;
+border-radius:10px;
+background:white;
+color:#071426;
+font-size:14px;
+outline:none;
+transition:.2s;
+}
+
+.contact-form input.invalid,
+.contact-form textarea.invalid{
+border-color:#ff5c77;
+background:#fff5f7;
+}
+
+.contact-form button{
+background:#00d4ff;
+color:#071426;
+padding:12px 30px;
+border:none;
+border-radius:10px;
+cursor:pointer;
+font-weight:bold;
+font-size:15px;
+transition:.2s;
+}
+
+.contact-form button:hover{
+transform:translateY(-1px);
+box-shadow:0 8px 18px rgba(0,212,255,.28);
+}
+
+.contact-form button:disabled{
+opacity:.65;
+cursor:not-allowed;
+}
+
+.form-feedback{
+display:none;
+padding:14px 18px;
+border-radius:12px;
+margin-bottom:16px;
+font-size:14px;
+font-weight:600;
+line-height:1.5;
+}
+
+.form-feedback.show{
+display:block;
+}
+
+.form-feedback.success{
+background:rgba(16, 185, 129, .16);
+border:1px solid rgba(52, 211, 153, .55);
+color:#6ee7b7;
+}
+
+.form-feedback.error{
+background:rgba(239, 68, 68, .16);
+border:1px solid rgba(248, 113, 113, .55);
+color:#fca5a5;
+}
+
+.footer{
+text-align:center;
+padding:30px;
+background:#020812;
+margin-top:50px;
+}
+
+.linkedin-btn{
+display:inline-block;
+margin-top:10px;
+padding:12px 20px;
+background:#0077b5;
+color:white;
+text-decoration:none;
+border-radius:8px;
+}
+
+/* Back-to-Top, Animated AI Button & WhatsApp Floating Buttons */
+.back-to-top{
+position:fixed;
+bottom:170px;
+right:31px;
+width:52px;
+height:52px;
+border-radius:50%;
+border:1px solid rgba(0,212,255,.45);
+background:#10233d;
+color:#00d4ff;
+font-size:22px;
+font-weight:bold;
+cursor:pointer;
+display:none;
+align-items:center;
+justify-content:center;
+box-shadow:0 8px 20px rgba(0,0,0,.45);
+z-index:900;
+transition:.2s;
+}
+
+.back-to-top.visible{
+display:flex;
+}
+
+.back-to-top:hover{
+background:#00d4ff;
+color:#071426;
+transform:translateY(-3px);
+}
+
+@keyframes aiPulseRing{
+0%{
+box-shadow:0 0 0 0 rgba(0,212,255,.65), 0 8px 22px rgba(0,212,255,.35);
+}
+70%{
+box-shadow:0 0 0 14px rgba(0,212,255,0), 0 10px 24px rgba(0,212,255,.4);
+}
+100%{
+box-shadow:0 0 0 0 rgba(0,212,255,0), 0 8px 22px rgba(0,212,255,.35);
+}
+}
+
+@keyframes aiSparkleFloat{
+0%, 100%{
+transform:translateY(0) rotate(0deg) scale(1);
+}
+50%{
+transform:translateY(-2px) rotate(12deg) scale(1.12);
+}
+}
+
+.ai-fab-btn{
+position:fixed;
+bottom:102px;
+right:28px;
+width:58px;
+height:58px;
+border-radius:50%;
+border:2px solid rgba(255,255,255,.35);
+background:linear-gradient(135deg,#00d4ff 0%,#0284c7 100%);
+color:#071426;
+font-weight:800;
+cursor:pointer;
+display:flex;
+flex-direction:column;
+align-items:center;
+justify-content:center;
+gap:1px;
+z-index:900;
+animation:aiPulseRing 2.2s infinite;
+transition:transform .2s ease;
+}
+
+.ai-fab-btn:hover{
+transform:scale(1.08);
+}
+
+.ai-fab-icon{
+font-size:18px;
+line-height:1;
+display:inline-block;
+animation:aiSparkleFloat 2s ease-in-out infinite;
+}
+
+.ai-fab-label{
+font-size:10px;
+font-weight:900;
+letter-spacing:.4px;
+line-height:1;
+}
+
+.ai-chat-popup{
+position:fixed;
+bottom:172px;
+right:25px;
+width:350px;
+max-width:calc(100vw - 32px);
+height:465px;
+max-height:calc(100vh - 190px);
+background:#0c1d34;
+border:1px solid rgba(0,212,255,.45);
+border-radius:18px;
+box-shadow:0 20px 50px rgba(0,0,0,.65);
+display:none;
+flex-direction:column;
+overflow:hidden;
+z-index:1500;
+animation:popIn .2s ease;
+}
+
+.ai-chat-popup.open{
+display:flex;
+}
+
+.ai-chat-head{
+background:#081527;
+padding:12px 15px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+border-bottom:1px solid rgba(255,255,255,.08);
+}
+
+.ai-chat-head-title{
+color:#00d4ff;
+font-weight:700;
+font-size:15px;
+}
+
+.ai-chat-head-sub{
+color:#94a3b8;
+font-size:11px;
+}
+
+.ai-chat-close{
+background:rgba(255,255,255,.08);
+color:#cbd5e1;
+border:none;
+width:30px;
+height:30px;
+border-radius:50%;
+font-size:18px;
+cursor:pointer;
+}
+
+.ai-chat-close:hover{
+background:rgba(255,255,255,.18);
+color:white;
+}
+
+.ai-chat-body{
+flex:1;
+padding:12px;
+overflow-y:auto;
+display:flex;
+flex-direction:column;
+gap:9px;
+}
+
+.ai-bubble{
+max-width:85%;
+padding:9px 12px;
+border-radius:13px;
+font-size:13.5px;
+line-height:1.5;
+white-space:pre-line;
+word-wrap:break-word;
+}
+
+.ai-bubble.bot{
+align-self:flex-start;
+background:#142c4d;
+color:#e2e8f0;
+border-bottom-left-radius:4px;
+}
+
+.ai-bubble.user{
+align-self:flex-end;
+background:#00d4ff;
+color:#071426;
+font-weight:600;
+border-bottom-right-radius:4px;
+}
+
+.ai-quick-questions{
+display:flex;
+flex-wrap:wrap;
+gap:6px;
+padding:8px 12px;
+background:#09182c;
+border-top:1px solid rgba(255,255,255,.06);
+}
+
+.ai-quick-btn{
+background:rgba(0,212,255,.12);
+color:#7dd3fc;
+border:1px solid rgba(0,212,255,.35);
+border-radius:999px;
+padding:5px 10px;
+font-size:11.5px;
+font-weight:600;
+cursor:pointer;
+transition:.15s;
+}
+
+.ai-quick-btn:hover{
+background:#00d4ff;
+color:#071426;
+border-color:#00d4ff;
+}
+
+.ai-chat-form{
+display:flex;
+gap:8px;
+padding:10px 12px;
+background:#081527;
+border-top:1px solid rgba(255,255,255,.08);
+}
+
+.ai-chat-input{
+flex:1;
+padding:9px 12px;
+border-radius:10px;
+border:1px solid rgba(255,255,255,.15);
+background:#0c1d34;
+color:white;
+font-size:13.5px;
+outline:none;
+}
+
+.ai-chat-input:focus{
+border-color:#00d4ff;
+}
+
+.ai-chat-send{
+padding:0 14px;
+border-radius:10px;
+border:none;
+background:#00d4ff;
+color:#071426;
+font-weight:700;
+font-size:13px;
+cursor:pointer;
+}
+
+.ai-chat-send:disabled{
+opacity:.55;
+cursor:not-allowed;
+}
+
+.whatsapp{
+position:fixed;
+bottom:25px;
+right:25px;
+background:#25d366;
+width:65px;
+height:65px;
+border-radius:50%;
+display:flex;
+justify-content:center;
+align-items:center;
+font-size:30px;
+text-decoration:none;
+color:white;
+box-shadow:0 0 15px rgba(0,0,0,.4);
+z-index:900;
+}
+
+@media(max-width:900px){
+.demo-box{
+grid-template-columns:1fr;
+}
+}
+
+@media(max-width:768px){
+.hero h1{
+font-size:38px;
+}
+
+.hero p{
+font-size:18px;
+}
+
+nav ul{
+display:none;
+}
+
+.menu-toggle{
+display:flex;
+}
+}
 </style>
 </head>
+
 <body>
 
-<header>
-  <div class="brand">
-    <div class="brand-badge">HS AUTOMATION</div>
-    <div>
-      <h1>OHS Risk Profile & Risk Grid System</h1>
-    </div>
-  </div>
+<div class="scroll-progress-wrap" aria-hidden="true">
+<div class="scroll-progress-bar" id="scrollProgressBar"></div>
+</div>
 
-  <div class="controls-bar">
-    <select id="plantSelect" class="plant-selector" onchange="onPlantChange()">
-      <option value="ALL">ALL PLANTS (Corporate Roll-up)</option>
-    </select>
-    <input type="month" id="monthSelect" value="2026-12" onchange="renderAll()">
-    <button class="btn btn-outline btn-sm" onclick="clearMonthFilter()" title="Show all months">All Months</button>
-    <div class="sync-pill" id="syncStatus">
-      <span class="dot" id="syncDot"></span>
-      <span id="syncText">Connecting...</span>
-    </div>
-    <button class="btn btn-primary" onclick="syncFromGoogleSheets()">Sync</button>
-  </div>
-</header>
+<nav>
+<div class="logo">HS Automation</div>
 
-<nav class="tabs">
-  <button class="active" onclick="switchTab('dashboard', this)">Executive & Plant Dashboard</button>
-  <button onclick="switchTab('profile', this)">Monthly Risk Profile Tracker</button>
-  <button onclick="switchTab('grid', this)">4x4 Risk Grid & Mitigation</button>
-  <button onclick="switchTab('inventory', this)">RA Inventory & Intake</button>
-  <button onclick="switchTab('audit', this)">3W Audit & Inspections</button>
-  <button onclick="switchTab('plants', this)">Plants / Sites Master</button>
+<ul>
+<li><a href="#about">About</a></li>
+<li><a href="#services">Services</a></li>
+<li><a href="#projects">Projects</a></li>
+<li><a href="#skills">Skills</a></li>
+<li><a href="#testimonials">Feedback</a></li>
+<li><a href="#contact">Contact</a></li>
+<li><a href="#demo">Live Demos</a></li>
+<li><a href="#" onclick="openAdmin(event)">Admin</a></li>
+</ul>
+
+<button type="button" class="menu-toggle" id="menuToggleBtn" onclick="toggleMobileMenu()" aria-label="Toggle Menu">☰</button>
 </nav>
 
-<main>
-  <div class="info-banner" id="modeBanner">
-    <span id="dashboardSourceNote">Multi-Plant OHS Risk Overview</span>
-    <button class="btn btn-sm btn-outline" onclick="syncFromGoogleSheets()">Refresh</button>
-  </div>
-
-  <section id="view-dashboard" class="view active">
-    <div class="kpi-grid">
-      <div class="kpi-card">
-        <div class="kpi-label">Total Active Risk Assessments</div>
-        <div class="kpi-value" id="kpiTotal">0</div>
-        <div class="kpi-sub" id="kpiScopeLabel">Across All Plants</div>
-      </div>
-      <div class="kpi-card red">
-        <div class="kpi-label">High Risk (Red Band: 12-16)</div>
-        <div class="kpi-value" id="kpiRed" style="color:var(--red)">0</div>
-        <div class="kpi-sub" id="kpiRedPct">0% of total risk profile</div>
-      </div>
-      <div class="kpi-card amber">
-        <div class="kpi-label">Medium Risk (Amber Band: 6-9)</div>
-        <div class="kpi-value" id="kpiAmber" style="color:var(--amber)">0</div>
-        <div class="kpi-sub" id="kpiAmberPct">0% of total risk profile</div>
-      </div>
-      <div class="kpi-card green">
-        <div class="kpi-label">Low Risk (Green Band: 1-4)</div>
-        <div class="kpi-value" id="kpiGreen" style="color:var(--green)">0</div>
-        <div class="kpi-sub" id="kpiGreenPct">0% of total risk profile</div>
-      </div>
-    </div>
-
-    <div class="charts-row">
-      <div class="chart-box"><canvas id="plantComparisonChart"></canvas></div>
-      <div class="chart-box"><canvas id="deptBreakdownChart"></canvas></div>
-    </div>
-
-    <div class="panel">
-      <div class="panel-header">
-        <div class="panel-title">Plant-by-Plant Risk Summary</div>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Plant Code</th>
-              <th>Plant Name</th>
-              <th>Cluster</th>
-              <th>Location</th>
-              <th class="num">Prev Total</th>
-              <th class="num">New RAs</th>
-              <th class="num">Red (High)</th>
-              <th class="num">Amber (Med)</th>
-              <th class="num">Green (Low)</th>
-              <th class="num">Current Total</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody id="plantSummaryBody"></tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-  <section id="view-profile" class="view">
-    <div class="panel">
-      <div class="panel-header">
-        <div class="panel-title">Monthly Department Risk Movement & Transitions</div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn btn-primary" onclick="openTransitionModal()">Log Risk Transition (R/A/G)</button>
-          <button class="btn btn-outline" onclick="rolloverMonth()">Rollover Month Closing -> Next Opening</button>
-        </div>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Plant</th>
-              <th>Month</th>
-              <th>Department</th>
-              <th class="num">Prev R</th>
-              <th class="num">Prev A</th>
-              <th class="num">Prev G</th>
-              <th class="num">New R</th>
-              <th class="num">New A</th>
-              <th class="num">New G</th>
-              <th class="num">R->A</th>
-              <th class="num">R->G</th>
-              <th class="num">A->G</th>
-              <th class="num">G->A</th>
-              <th class="num">G->R</th>
-              <th class="num">A->R</th>
-              <th class="num">Curr R</th>
-              <th class="num">Curr A</th>
-              <th class="num">Curr G</th>
-              <th class="num">Total</th>
-            </tr>
-          </thead>
-          <tbody id="profileTableBody"></tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-  <section id="view-grid" class="view">
-    <div class="panel">
-      <div class="panel-header">
-        <div class="panel-title">4x4 Risk Grid (RIV vs MIV Residual Risk Register)</div>
-        <button class="btn btn-primary" onclick="openModal('gridModal')">+ Add Risk Grid Entry</button>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Plant</th>
-              <th>ID</th>
-              <th>Date</th>
-              <th>Department</th>
-              <th>Hazard / Event</th>
-              <th>RIV (IxL)</th>
-              <th>Mitigation Controls</th>
-              <th>MIV (IxL)</th>
-              <th>Status</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody id="gridTableBody"></tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-  <section id="view-inventory" class="view">
-    <div class="panel">
-      <div class="panel-header">
-        <div class="panel-title">Plant RA Scope Inventory & Unified Intake</div>
-        <button class="btn btn-primary" onclick="openIntakeModal()">+ New RA Assessment</button>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Plant</th>
-              <th>RA ID</th>
-              <th>Floor / Location</th>
-              <th>Department</th>
-              <th>Owner</th>
-              <th>Scope / Machine</th>
-              <th>Priority</th>
-              <th>Status</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody id="inventoryTableBody"></tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-  <section id="view-audit" class="view">
-    <div class="panel">
-      <div class="panel-header">
-        <div class="panel-title">3W Audit & Safety Walkthrough Tracker</div>
-        <button class="btn btn-primary" onclick="openAuditModal()">+ Log 3W Observation</button>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Plant</th>
-              <th>ID</th>
-              <th>Date</th>
-              <th>Audit Type</th>
-              <th>Location</th>
-              <th>Observation</th>
-              <th>Corrective Action</th>
-              <th>Responsible</th>
-              <th>Target Date</th>
-              <th>Status</th>
-              <th>Toggle</th>
-            </tr>
-          </thead>
-          <tbody id="auditTableBody"></tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-  <section id="view-plants" class="view">
-    <div class="panel">
-      <div class="panel-header">
-        <div class="panel-title">Registered Plants / Factories</div>
-        <button class="btn btn-primary" onclick="openModal('plantModal')">+ Register New Plant</button>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Plant Code</th>
-              <th>Plant / Facility Name</th>
-              <th>Cluster / SBU</th>
-              <th>City / District</th>
-              <th>OHS Lead</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody id="plantsMasterBody"></tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-</main>
-
-<div class="modal-backdrop" id="plantModal">
-  <div class="modal">
-    <h3>Register New Plant / Location</h3>
-    <div class="form-grid">
-      <div class="form-group"><label>Plant Code</label><input type="text" id="newPlantCode" placeholder="BKG" maxlength="8"></div>
-      <div class="form-group"><label>Plant Full Name</label><input type="text" id="newPlantName" placeholder="Brandix Koggala"></div>
-      <div class="form-group"><label>Cluster / SBU</label><input type="text" id="newPlantCluster" placeholder="Cluster B"></div>
-      <div class="form-group"><label>Location / District</label><input type="text" id="newPlantLoc" placeholder="Koggala"></div>
-      <div class="form-group full"><label>OHS Lead</label><input type="text" id="newPlantLead" placeholder="Name / Email"></div>
-    </div>
-    <div class="modal-actions">
-      <button class="btn btn-outline" onclick="closeModal('plantModal')">Cancel</button>
-      <button class="btn btn-primary" onclick="addNewPlant()">Register Plant</button>
-    </div>
-  </div>
+<!-- Mobile Dropdown Menu -->
+<div class="mobile-menu" id="mobileMenu">
+<a href="#about" onclick="closeMobileMenu()">About</a>
+<a href="#services" onclick="closeMobileMenu()">Services</a>
+<a href="#projects" onclick="closeMobileMenu()">Projects</a>
+<a href="#skills" onclick="closeMobileMenu()">Skills</a>
+<a href="#testimonials" onclick="closeMobileMenu()">Feedback</a>
+<a href="#contact" onclick="closeMobileMenu()">Contact</a>
+<a href="#demo" onclick="closeMobileMenu()">Live Demos</a>
+<a href="#" onclick="openAdmin(event)">Admin</a>
 </div>
 
-<div class="modal-backdrop" id="intakeModal">
-  <div class="modal">
-    <h3>+ New RA Assessment</h3>
-    <div class="form-grid">
-      <div class="form-group"><label>Target Plant</label><select id="inPlant"></select></div>
-      <div class="form-group"><label>Department</label><select id="inDept"><option>Manufacturing</option><option>Cutting</option><option>Engineering</option><option>Warehouse</option><option>Administration</option><option>OHS</option><option>HR</option></select></div>
-      <div class="form-group"><label>Floor</label><input type="text" id="inFloor" value="Ground Floor"></div>
-      <div class="form-group"><label>Area / Line Location</label><input type="text" id="inLocation" placeholder="Sewing Line 04"></div>
-      <div class="form-group"><label>Scope / Machine / Activity</label><input type="text" id="inScope" placeholder="Overlock Machine"></div>
-      <div class="form-group"><label>Risk Owner</label><input type="text" id="inOwner" placeholder="Department Head"></div>
-      <div class="form-group"><label>Initial Impact (1-4)</label><select id="inImpact"><option value="1">1 - Minor</option><option value="2">2 - Moderate</option><option value="3" selected>3 - Serious</option><option value="4">4 - Major/Fatal</option></select></div>
-      <div class="form-group"><label>Initial Likelihood (1-4)</label><select id="inLikelihood"><option value="1">1 - Rare</option><option value="2">2 - Possible</option><option value="3" selected>3 - Likely</option><option value="4">4 - Almost Certain</option></select></div>
-      <div class="form-group full"><label>Control / Mitigation Plan</label><input type="text" id="inMitigation" placeholder="Engineering guard, SOP, PPE..."></div>
-    </div>
-    <div class="modal-actions">
-      <button class="btn btn-outline" onclick="closeModal('intakeModal')">Cancel</button>
-      <button class="btn btn-primary" onclick="submitIntake()">Save & Sync</button>
-    </div>
-  </div>
+<section class="hero">
+<h1>HS Automation Solutions</h1>
+<p>
+Power Apps • Power BI • Power Automate • SharePoint • Business Automation
+</p>
+<div class="hero-actions">
+<a href="#contact" class="btn-outline">
+Let's Work Together
+</a>
+</div>
+</section>
+
+<section id="about">
+<h2 class="section-title">About Me</h2>
+
+<div class="about">
+<p>Hi, I'm Hasitha Shehan</p>
+<p>
+I help businesses digitize and automate processes using Microsoft Power Platform technologies. My expertise includes creating custom applications, dashboards, automated workflows, and business intelligence solutions.
+</p>
 </div>
 
-<div class="modal-backdrop" id="transModal">
-  <div class="modal">
-    <h3>Log Risk Band Transition</h3>
-    <div class="form-grid">
-      <div class="form-group"><label>Plant</label><select id="trPlant"></select></div>
-      <div class="form-group"><label>Department</label><select id="trDept"><option>Manufacturing</option><option>Cutting</option><option>Engineering</option><option>Warehouse</option><option>Administration</option><option>OHS</option><option>HR</option></select></div>
-      <div class="form-group"><label>Transition Direction</label><select id="trType"><option value="red_to_amber">Red -> Amber</option><option value="red_to_green">Red -> Green</option><option value="amber_to_green">Amber -> Green</option><option value="green_to_amber">Green -> Amber</option><option value="green_to_red">Green -> Red</option><option value="amber_to_red">Amber -> Red</option></select></div>
-      <div class="form-group"><label>Count</label><input type="number" id="trCount" value="1" min="1"></div>
-    </div>
-    <div class="modal-actions">
-      <button class="btn btn-outline" onclick="closeModal('transModal')">Cancel</button>
-      <button class="btn btn-primary" onclick="submitTransition()">Record Transition</button>
-    </div>
-  </div>
+<div class="stats">
+<div class="stat-box">
+<div class="stat" id="projectsCount" data-target="15">15</div>
+Projects
 </div>
 
-<div class="modal-backdrop" id="auditModal">
-  <div class="modal">
-    <h3>Log 3W Audit / Safety Walkthrough</h3>
-    <div class="form-grid">
-      <div class="form-group"><label>Plant</label><select id="auPlant"></select></div>
-      <div class="form-group"><label>Audit Type</label><input type="text" id="auType" value="OHS Walkthrough"></div>
-      <div class="form-group"><label>Location</label><input type="text" id="auLoc" placeholder="Boiler Room"></div>
-      <div class="form-group"><label>Observed By</label><input type="text" id="auObsBy" placeholder="OHS Officer"></div>
-      <div class="form-group full"><label>Observation Description</label><input type="text" id="auDesc" placeholder="Unsafe act/condition"></div>
-      <div class="form-group full"><label>Corrective Action</label><input type="text" id="auAction" placeholder="Required action"></div>
-      <div class="form-group"><label>Responsible (Who)</label><input type="text" id="auWho" placeholder="Engineering"></div>
-      <div class="form-group"><label>Target Date (When)</label><input type="date" id="auWhen" value="2026-04-30"></div>
-    </div>
-    <div class="modal-actions">
-      <button class="btn btn-outline" onclick="closeModal('auditModal')">Cancel</button>
-      <button class="btn btn-primary" onclick="submitAudit()">Save Audit Item</button>
-    </div>
-  </div>
+<div class="stat-box">
+<div class="stat" id="dashboardsCount" data-target="25">25</div>
+Dashboards
 </div>
 
-<div class="modal-backdrop" id="gridModal">
-  <div class="modal">
-    <h3>Add 4x4 Risk Grid Entry</h3>
-    <div class="form-grid">
-      <div class="form-group"><label>Plant</label><select id="grPlant"></select></div>
-      <div class="form-group"><label>Department</label><select id="grDept"><option>Manufacturing</option><option>Cutting</option><option>Engineering</option><option>Warehouse</option><option>Administration</option><option>OHS</option><option>HR</option></select></div>
-      <div class="form-group full"><label>Hazard / Risk Event</label><input type="text" id="grEvent" placeholder="Describe risk scenario"></div>
-      <div class="form-group"><label>RIV Impact (1-4)</label><select id="grRivI"><option>1</option><option>2</option><option selected>3</option><option>4</option></select></div>
-      <div class="form-group"><label>RIV Likelihood (1-4)</label><select id="grRivL"><option>1</option><option>2</option><option selected>3</option><option>4</option></select></div>
-      <div class="form-group full"><label>Mitigation Controls</label><input type="text" id="grMit" placeholder="Control measures"></div>
-      <div class="form-group"><label>Owner (Who)</label><input type="text" id="grWho" placeholder="OHS / Engineering"></div>
-      <div class="form-group"><label>Target Date (When)</label><input type="date" id="grWhen" value="2026-05-15"></div>
-    </div>
-    <div class="modal-actions">
-      <button class="btn btn-outline" onclick="closeModal('gridModal')">Cancel</button>
-      <button class="btn btn-primary" onclick="submitGrid()">Add to Risk Grid</button>
-    </div>
-  </div>
+<div class="stat-box">
+<div class="stat" id="automationsCount" data-target="30">30</div>
+Automations
 </div>
+
+<div class="stat-box">
+<div class="stat" id="businessCount" data-target="10">10</div>
+Business Solutions
+</div>
+</div>
+</section>
+
+<section id="demo">
+<h2 class="section-title">Live System Demo</h2>
+
+<div class="demo-box">
+<div>
+<span class="demo-tag">Interactive Trial Available</span>
+<h3>3W Management System</h3>
+<p>
+Test our live 3W observation and action-tracking web application in action. Designed to streamline workplace observations, corrective actions, target date approvals, and automated email notifications.
+</p>
+<ul class="demo-steps">
+<li>1. Open the live system using the demo button</li>
+<li>2. Create a new 3W observation or explore active records</li>
+<li>3. Update status, request date changes, and track progress</li>
+</ul>
+</div>
+
+<div class="demo-cta-panel">
+<h4>3W System Trial</h4>
+<p>Explore the live working interface directly in your browser.</p>
+<a href="https://hshehan36-dot.github.io/3w-management-system/" target="_blank" rel="noopener" class="btn">
+Launch 3W Demo →
+</a>
+</div>
+</div>
+</section>
+
+<section id="services">
+<h2 class="section-title">Services</h2>
+
+<div class="services">
+<div class="card">
+<h3>Power Apps Development</h3>
+<p>Custom business applications for digital transformation.</p>
+</div>
+
+<div class="card">
+<h3>Power BI Dashboards</h3>
+<p>Interactive dashboards and KPI reporting solutions.</p>
+</div>
+
+<div class="card">
+<h3>Power Automate</h3>
+<p>Workflow automation, notifications and approvals.</p>
+</div>
+
+<div class="card">
+<h3>SharePoint Solutions</h3>
+<p>Document management and collaboration solutions.</p>
+</div>
+
+<div class="card">
+<h3>Email Automation</h3>
+<p>Reminder emails, escalations and automated reporting.</p>
+</div>
+
+<div class="card">
+<h3>Business Process Automation</h3>
+<p>End-to-end digitalization of business processes.</p>
+</div>
+</div>
+</section>
+
+<section id="projects">
+<h2 class="section-title">Projects</h2>
+
+<!-- Search & Technology Filter Controls -->
+<div class="project-controls">
+<div class="search-row">
+<div class="search-input-wrap">
+<input
+type="text"
+id="projectSearch"
+class="search-input"
+placeholder="Search by project name or technology (e.g., Power BI, Medical, SharePoint)..."
+oninput="applyProjectFilters()">
+</div>
+<button type="button" class="clear-search-btn" onclick="resetProjectFilters()">Reset</button>
+</div>
+
+<div class="filter-pills" id="techFilterBar">
+<button type="button" class="filter-btn active" data-tech="ALL" onclick="handleFilterButtonClick(this)">All</button>
+</div>
+
+<div class="result-count" id="projectResultCount"></div>
+</div>
+
+<div class="projects" id="projectsContainer"></div>
+</section>
+
+<!-- Quick Preview Modal -->
+<div class="modal-backdrop" id="projectModal" onclick="closeModalOnBackdrop(event)">
+<div class="modal-card">
+<div class="modal-header">
+<div>
+<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+<span class="tech-badge" id="modalTech"></span>
+<span class="featured-inline-pill" id="modalFeaturedBadge" style="display:none;">⭐ Featured</span>
+</div>
+<h3 id="modalTitle" style="margin-top:8px;"></h3>
+</div>
+<button type="button" class="modal-close" onclick="closeProjectModal()" aria-label="Close">×</button>
+</div>
+<div class="modal-body" id="modalOverview"></div>
+<div class="modal-footer">
+<button type="button" class="btn-ghost" id="modalRequestBtn">Request Similar Solution</button>
+<a class="btn-ghost" id="modalLiveLink" href="#" target="_blank" rel="noopener" style="display:none;">Live App / Report ↗</a>
+<button type="button" class="btn-ghost" onclick="closeProjectModal()">Close</button>
+<a class="btn" id="modalFullLink" href="#">Open Full Details →</a>
+</div>
+</div>
+</div>
+
+<!-- Give Feedback Modal -->
+<div class="modal-backdrop" id="feedbackModal" onclick="closeFeedbackModalOnBackdrop(event)">
+<div class="modal-card">
+<div class="modal-header">
+<div>
+<span class="tech-badge">Share Your Experience</span>
+<h3 style="margin-top:8px;">Submit Client / Team Feedback</h3>
+</div>
+<button type="button" class="modal-close" onclick="closeFeedbackModal()" aria-label="Close">×</button>
+</div>
+
+<div id="feedbackModalStatus" class="form-feedback" role="alert"></div>
+
+<form class="feedback-form" id="feedbackSubmitForm" onsubmit="submitFeedback(event)">
+<input type="text" id="fbName" placeholder="Your Name *" required>
+<input type="text" id="fbRole" placeholder="Your Role / Company (Optional)">
+<select id="fbRating" aria-label="Rating">
+<option value="5">★★★★★ (5 / 5)</option>
+<option value="4">★★★★☆ (4 / 5)</option>
+<option value="3">★★★☆☆ (3 / 5)</option>
+<option value="2">★★☆☆☆ (2 / 5)</option>
+<option value="1">★☆☆☆☆ (1 / 5)</option>
+</select>
+<textarea id="fbMessage" rows="4" placeholder="Write your feedback *" required></textarea>
+<div class="modal-footer" style="margin-top:6px;">
+<button type="button" class="btn-ghost" onclick="closeFeedbackModal()">Cancel</button>
+<button type="submit" class="btn" id="fbSubmitBtn">Submit Feedback</button>
+</div>
+</form>
+</div>
+</div>
+
+<section id="skills">
+<h2 class="section-title">Skills</h2>
+
+<div class="skills">
+<div class="skill">
+<div class="skill-name">Power Apps - 95%</div>
+<div class="bar"><div class="fill" style="width:95%"></div></div>
+</div>
+
+<div class="skill">
+<div class="skill-name">Power BI - 92%</div>
+<div class="bar"><div class="fill" style="width:92%"></div></div>
+</div>
+
+<div class="skill">
+<div class="skill-name">Power Automate - 90%</div>
+<div class="bar"><div class="fill" style="width:90%"></div></div>
+</div>
+
+<div class="skill">
+<div class="skill-name">SharePoint - 88%</div>
+<div class="bar"><div class="fill" style="width:88%"></div></div>
+</div>
+</div>
+</section>
+
+<!-- Client / Stakeholder Feedback -->
+<section id="testimonials">
+<h2 class="section-title">Client & Team Feedback</h2>
+
+<div class="testimonials-top">
+<button type="button" class="btn" onclick="openFeedbackModal()">+ Give Feedback</button>
+</div>
+
+<div class="testimonials-grid" id="testimonialsGrid">
+<div class="testimonial-card">
+<div>
+<div class="testimonial-stars">★★★★★</div>
+<p class="testimonial-quote">
+"Hasitha turns complex operational tracking sheets into clean, reliable dashboards and automated workflows that save hours of manual follow-up every week."
+</p>
+</div>
+<div class="testimonial-author">
+<div class="testimonial-name">Operations & Analytics Lead</div>
+<div class="testimonial-role">Enterprise Reporting & Process Automation</div>
+</div>
+</div>
+
+<div class="testimonial-card">
+<div>
+<div class="testimonial-stars">★★★★★</div>
+<p class="testimonial-quote">
+"From structured data modeling and DAX measures to user-friendly intake forms and notifications, the solutions are practical, fast, and easy for teams to adopt."
+</p>
+</div>
+<div class="testimonial-author">
+<div class="testimonial-name">EHS & Compliance Stakeholder</div>
+<div class="testimonial-role">Digital Tracking & Action Workflows</div>
+</div>
+</div>
+
+<div class="testimonial-card">
+<div>
+<div class="testimonial-stars">★★★★★</div>
+<p class="testimonial-quote">
+"Strong analytical mindset combined with hands-on automation skills—requirements are quickly translated into working tools with clear visibility."
+</p>
+</div>
+<div class="testimonial-author">
+<div class="testimonial-name">Project Collaborator</div>
+<div class="testimonial-role">Power Platform & Web Automation</div>
+</div>
+</div>
+</div>
+</section>
+
+<section id="contact">
+<h2 class="section-title">Contact</h2>
+
+<div class="contact-form">
+<div style="margin-bottom:25px;line-height:2;color:white;">
+<h3 style="color:#00d4ff;">HS Automation Solutions</h3>
+<p>📞 Phone : +94 76 917 6616</p>
+<p>📧 Email : hshehan36@gmail.com</p>
+<p>📍 Location : Sri Lanka</p>
+</div>
+
+<div id="contactFeedback" class="form-feedback" role="alert"></div>
+
+<form id="contactForm" novalidate>
+<input type="hidden" name="_subject" value="New Website Inquiry">
+
+<input
+id="name"
+type="text"
+name="Name"
+placeholder="Your Name"
+oninput="clearFieldError('name')"
+required>
+
+<input
+id="email"
+type="email"
+name="Email"
+placeholder="Your Email"
+oninput="clearFieldError('email')"
+required>
+
+<textarea
+id="message"
+name="Message"
+rows="5"
+placeholder="Your Message"
+oninput="clearFieldError('message')"
+required></textarea>
+
+<button type="button" id="sendMsgBtn" onclick="sendMessage()">
+Send Message
+</button>
+</form>
+
+<br><br>
+
+<a class="linkedin-btn"
+href="https://linkedin.com/in/hasitha-shehan-a66b632b3"
+target="_blank">
+LinkedIn Profile
+</a>
+</div>
+</section>
+
+<div class="footer">
+<h3>HS Automation Solutions</h3>
+<p>Power Apps | Power BI | Power Automate | SharePoint</p>
+<p style="margin-top:10px;">© 2026 All Rights Reserved</p>
+</div>
+
+<button type="button" class="back-to-top" id="backToTopBtn" onclick="scrollToTop()" aria-label="Back to top" title="Back to top">↑</button>
+
+<!-- Animated AI Chat Button & Popup (Above WhatsApp) -->
+<button type="button" class="ai-fab-btn" id="aiFabBtn" onclick="toggleAiChatPopup()" aria-label="Open Gemini AI Chat" title="Ask Gemini AI">
+<span class="ai-fab-icon">✨</span>
+<span class="ai-fab-label">AI</span>
+</button>
+
+<div class="ai-chat-popup" id="aiChatPopup" role="dialog" aria-label="HS Gemini AI Assistant">
+<div class="ai-chat-head">
+<div>
+<div class="ai-chat-head-title">HS Gemini Assistant</div>
+<div class="ai-chat-head-sub">Ask about services, projects & 3W demo</div>
+</div>
+<button type="button" class="ai-chat-close" onclick="toggleAiChatPopup()" aria-label="Close AI chat">×</button>
+</div>
+<div class="ai-chat-body" id="aiChatBody">
+<div class="ai-bubble bot">Hi! Ask me anything about HS Automation Solutions, our projects, or services.</div>
+</div>
+<div class="ai-quick-questions" id="aiQuickQuestions">
+<button type="button" class="ai-quick-btn" onclick="askQuickQuestion('What services do you offer?')">Services</button>
+<button type="button" class="ai-quick-btn" onclick="askQuickQuestion('What projects have you built?')">Projects</button>
+<button type="button" class="ai-quick-btn" onclick="askQuickQuestion('Tell me about the 3W Management System demo')">3W Demo</button>
+<button type="button" class="ai-quick-btn" onclick="askQuickQuestion('How can I contact Hasitha?')">Contact</button>
+</div>
+<form class="ai-chat-form" onsubmit="sendGeminiChat(event)">
+<input type="text" class="ai-chat-input" id="aiChatInput" placeholder="Ask something..." maxlength="500" autocomplete="off" required>
+<button type="submit" class="ai-chat-send" id="aiChatSendBtn">Send</button>
+</form>
+</div>
+
+<a class="whatsapp" href="https://wa.me/94769176616" target="_blank" aria-label="WhatsApp">💬</a>
 
 <script>
-const STORAGE_KEY = 'hs_multiplant_ohs_db_v2';
-const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbzQk-a78CKbLA6JFJI40JoRKYuT4c0BtT_zMxRjBOMh7gqi-u9qPw4VWr93LpZ6p_nc/exec';
+const SHEET_API = "https://opensheet.elk.sh/15nUhkv9EJ-7zbNL9y45y2REb2Acr3azwUspUyAlVaSY/Sheet1";
+const STATS_API = "https://opensheet.elk.sh/15nUhkv9EJ-7zbNL9y45y2REb2Acr3azwUspUyAlVaSY/Stats";
+const FEEDBACK_API = "https://opensheet.elk.sh/15nUhkv9EJ-7zbNL9y45y2REb2Acr3azwUspUyAlVaSY/Feedback";
+const GAS_URL = "https://script.google.com/macros/s/AKfycbx4hwuPAWRkBUO97RL88XoY8_zvpAYPWdRbeyxZmbfez9DQOgQCEJMp4in0dQkNQPvUzQ/exec";
 
-let db = {
-  plants: [
-    { plant_code: 'BEC', plant_name: 'Brandix Essentials Central', cluster: 'Cluster A', location: 'Colombo', ohs_lead: 'OHS Lead - BEC', status: 'Active' },
-    { plant_code: 'BEL', plant_name: 'Brandix Essentials Logistics', cluster: 'Cluster A', location: 'Avissawella', ohs_lead: 'OHS Lead - BEL', status: 'Active' },
-    { plant_code: 'BLI', plant_name: 'Brandix Lingerie Site 3', cluster: 'Cluster B', location: 'Koggala', ohs_lead: 'OHS Lead - BLI', status: 'Active' },
-    { plant_code: 'BAW', plant_name: 'Brandix Apparel Welisara', cluster: 'Cluster B', location: 'Welisara', ohs_lead: 'OHS Lead - BAW', status: 'Active' }
-  ],
-  risk_profile: [],
-  risk_grid: [],
-  inventory: [],
-  ra3w: []
-};
+let loadedProjectsData = [];
+let selectedTech = "ALL";
+const cardSlideStates = {};
+let cardAutoTimer = null;
+let aiLastSent = 0;
 
-let plantChart = null;
-let deptChart = null;
+/* Scroll Progress & Back-to-Top */
+window.addEventListener("scroll", () => {
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const scrolled = docHeight > 0 ? Math.min(Math.max((window.scrollY / docHeight) * 100, 0), 100) : 0;
+    document.getElementById("scrollProgressBar").style.width = `${scrolled}%`;
 
-function normalizeMonthStr(val) {
-  if (!val) return '';
-  const s = String(val).trim();
-  const m = s.match(/^(\d{4}-\d{2})/);
-  if (m) {
-    if (s.indexOf('T') !== -1 || s.length > 7) {
-      const dt = new Date(s);
-      if (!isNaN(dt.getTime())) {
-        const parts = new Intl.DateTimeFormat('en-CA', {
-          timeZone: 'Asia/Colombo',
-          year: 'numeric',
-          month: '2-digit'
-        }).formatToParts(dt);
-        const y = parts.find(p => p.type === 'year')?.value;
-        const mo = parts.find(p => p.type === 'month')?.value;
-        if (y && mo) return `${y}-${mo}`;
-      }
+    const topBtn = document.getElementById("backToTopBtn");
+    topBtn.classList.toggle("visible", window.scrollY > 360);
+});
+
+function scrollToTop() {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+/* Mobile Menu */
+function toggleMobileMenu() {
+    const menu = document.getElementById("mobileMenu");
+    const btn = document.getElementById("menuToggleBtn");
+    const isOpen = menu.classList.toggle("open");
+    btn.innerText = isOpen ? "✕" : "☰";
+}
+
+function closeMobileMenu() {
+    const menu = document.getElementById("mobileMenu");
+    const btn = document.getElementById("menuToggleBtn");
+    menu.classList.remove("open");
+    btn.innerText = "☰";
+}
+
+window.addEventListener("resize", () => {
+    if (window.innerWidth > 768) {
+        closeMobileMenu();
     }
-    return m[1];
-  }
-  const dt = new Date(s);
-  if (!isNaN(dt.getTime())) {
-    const parts = new Intl.DateTimeFormat('en-CA', {
-      timeZone: 'Asia/Colombo',
-      year: 'numeric',
-      month: '2-digit'
-    }).formatToParts(dt);
-    const y = parts.find(p => p.type === 'year')?.value;
-    const mo = parts.find(p => p.type === 'month')?.value;
-    if (y && mo) return `${y}-${mo}`;
-  }
-  return s;
+});
+
+/* Helpers */
+function escapeHtml(str = "") {
+    return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
 }
 
-function formatDateClean(val) {
-  if (!val) return '';
-  const s = String(val).trim();
-  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
-  if (s.indexOf('T') !== -1) {
-    const dt = new Date(s);
-    if (!isNaN(dt.getTime())) {
-      const parts = new Intl.DateTimeFormat('en-CA', {
-        timeZone: 'Asia/Colombo',
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit'
-      }).formatToParts(dt);
-      const y = parts.find(p => p.type === 'year')?.value;
-      const mo = parts.find(p => p.type === 'month')?.value;
-      const d = parts.find(p => p.type === 'day')?.value;
-      if (y && mo && d) return `${y}-${mo}-${d}`;
+function isFeaturedProject(project) {
+    const val = String(project.Featured || project.featured || "").trim().toLowerCase();
+    return ["yes", "true", "1", "featured", "pin", "pinned"].includes(val);
+}
+
+function getProjectImages(project) {
+    const urls = [];
+
+    if (project.ImageURL) {
+        String(project.ImageURL)
+            .split(/[\n,]+/)
+            .map(u => u.trim())
+            .filter(Boolean)
+            .forEach(u => urls.push(u));
     }
-  }
-  if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
-  return s;
-}
 
-function init() {
-  const saved = localStorage.getItem(STORAGE_KEY);
-  if (saved) {
-    try { db = JSON.parse(saved); } catch(e) {}
-  }
-  updateSyncUI(true, 'Connecting...');
-  syncFromGoogleSheets();
-  populatePlantDropdowns();
-  renderAll();
-}
-
-function saveLocal() { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); }
-function updateSyncUI(online, label) {
-  document.getElementById('syncDot').className = online ? 'dot online' : 'dot';
-  document.getElementById('syncText').textContent = label;
-}
-
-function clearMonthFilter() {
-  document.getElementById('monthSelect').value = '';
-  renderAll();
-}
-
-async function syncFromGoogleSheets() {
-  updateSyncUI(true, 'Syncing...');
-  try {
-    const res = await fetch(DEFAULT_GAS_URL + '?action=getAll&plant=ALL');
-    const json = await res.json();
-    if (json.status === 'ok') {
-      if (json.plants && json.plants.length) db.plants = json.plants;
-      db.risk_profile = json.risk_profile || [];
-      db.risk_grid = json.risk_grid || [];
-      db.inventory = json.inventory || [];
-      db.ra3w = json.ra3w || [];
-      saveLocal();
-      populatePlantDropdowns();
-      renderAll();
-      updateSyncUI(true, 'Live Sync');
-    } else {
-      updateSyncUI(false, 'Sync Error');
-    }
-  } catch (err) {
-    updateSyncUI(false, 'Offline');
-    console.error(err);
-  }
-}
-
-async function postToGas(payload) {
-  updateSyncUI(true, 'Saving...');
-  try {
-    await fetch(DEFAULT_GAS_URL, {
-      method: 'POST',
-      mode: 'no-cors',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    });
-    setTimeout(() => syncFromGoogleSheets(), 1300);
-  } catch (e) {
-    console.error(e);
-  }
-}
-
-function populatePlantDropdowns() {
-  const mainSel = document.getElementById('plantSelect');
-  const curVal = mainSel.value || 'ALL';
-  mainSel.innerHTML = '<option value="ALL">ALL PLANTS (Corporate Roll-up)</option>';
-  db.plants.forEach(p => {
-    mainSel.innerHTML += `<option value="${p.plant_code}">${p.plant_code} - ${p.plant_name}</option>`;
-  });
-  mainSel.value = curVal;
-
-  ['inPlant', 'trPlant', 'auPlant', 'grPlant'].forEach(id => {
-    const el = document.getElementById(id);
-    if (!el) return;
-    el.innerHTML = '';
-    db.plants.forEach(p => {
-      el.innerHTML += `<option value="${p.plant_code}">${p.plant_code} - ${p.plant_name}</option>`;
-    });
-    if (curVal !== 'ALL') el.value = curVal;
-  });
-}
-
-function onPlantChange() { populatePlantDropdowns(); renderAll(); }
-function getSelectedPlant() { return document.getElementById('plantSelect').value; }
-function getSelectedMonth() { return document.getElementById('monthSelect').value; }
-
-function filterPlant(arr) {
-  const p = getSelectedPlant();
-  if (p === 'ALL') return arr;
-  return arr.filter(x => String(x.plant || '').trim().toUpperCase() === p.toUpperCase());
-}
-
-function filterMonthGeneric(arr, selMonth, dateField) {
-  if (!selMonth) return arr;
-  return arr.filter(item => {
-    const m = normalizeMonthStr(item.month || item[dateField] || '');
-    return m === selMonth;
-  });
-}
-
-function calcProfileRow(r) {
-  const currR = Math.max(0, Number(r.prev_red||0) + Number(r.new_red||0) - Number(r.red_to_amber||0) - Number(r.red_to_green||0) + Number(r.green_to_red||0) + Number(r.amber_to_red||0));
-  const currA = Math.max(0, Number(r.prev_amber||0) + Number(r.new_amber||0) + Number(r.red_to_amber||0) + Number(r.green_to_amber||0) - Number(r.amber_to_green||0) - Number(r.amber_to_red||0));
-  const currG = Math.max(0, Number(r.prev_green||0) + Number(r.new_green||0) + Number(r.red_to_green||0) + Number(r.amber_to_green||0) - Number(r.green_to_amber||0) - Number(r.green_to_red||0));
-  return { currR, currA, currG, total: currR + currA + currG };
-}
-
-function scoreBand(score) {
-  if (score >= 12) return { label: 'Red', cls: 'badge-red' };
-  if (score >= 6) return { label: 'Amber', cls: 'badge-amber' };
-  return { label: 'Green', cls: 'badge-green' };
-}
-
-function getEffectiveDashboardData(selPlant, selMonth) {
-  const profFiltered = filterMonthGeneric(filterPlant(db.risk_profile), selMonth, 'month');
-  let profTotal = 0;
-  profFiltered.forEach(r => { profTotal += calcProfileRow(r).total; });
-
-  if (profTotal > 0) {
-    return { source: 'Risk_Profile', rows: profFiltered, gridRows: [] };
-  }
-
-  const gridFiltered = filterMonthGeneric(filterPlant(db.risk_grid), selMonth, 'date');
-  return { source: 'Risk_Grid', rows: [], gridRows: gridFiltered };
-}
-
-function renderAll() {
-  const selPlant = getSelectedPlant();
-  const selMonth = getSelectedMonth();
-  const eff = getEffectiveDashboardData(selPlant, selMonth);
-
-  let totR = 0, totA = 0, totG = 0;
-  const deptMap = {};
-
-  if (eff.source === 'Risk_Profile') {
-    eff.rows.forEach(r => {
-      const c = calcProfileRow(r);
-      totR += c.currR; totA += c.currA; totG += c.currG;
-      deptMap[r.dept] = (deptMap[r.dept] || 0) + c.total;
-    });
-    document.getElementById('dashboardSourceNote').textContent = `Showing monthly department risk counts (${selMonth || 'All Months'}).`;
-  } else {
-    eff.gridRows.forEach(g => {
-      const sc = Number(g.riv_i || 0) * Number(g.riv_l || 0);
-      const b = scoreBand(sc);
-      if (b.label === 'Red') totR += 1;
-      else if (b.label === 'Amber') totA += 1;
-      else totG += 1;
-      const d = g.dept || 'General';
-      deptMap[d] = (deptMap[d] || 0) + 1;
-    });
-    document.getElementById('dashboardSourceNote').textContent = `Showing risk register summary (${selMonth || 'All Months'}).`;
-  }
-
-  const grand = totR + totA + totG;
-  document.getElementById('kpiTotal').textContent = grand.toLocaleString();
-  document.getElementById('kpiScopeLabel').textContent = selPlant === 'ALL'
-    ? `Across ${db.plants.length} Plants (${selMonth || 'All Months'})`
-    : `Plant: ${selPlant} (${selMonth || 'All Months'})`;
-  document.getElementById('kpiRed').textContent = totR.toLocaleString();
-  document.getElementById('kpiAmber').textContent = totA.toLocaleString();
-  document.getElementById('kpiGreen').textContent = totG.toLocaleString();
-  document.getElementById('kpiRedPct').textContent = grand ? ((totR/grand)*100).toFixed(1) + '% of active risks' : '0%';
-  document.getElementById('kpiAmberPct').textContent = grand ? ((totA/grand)*100).toFixed(1) + '% of active risks' : '0%';
-  document.getElementById('kpiGreenPct').textContent = grand ? ((totG/grand)*100).toFixed(1) + '% of active risks' : '0%';
-
-  renderPlantSummary(selMonth);
-  renderProfileTable(filterMonthGeneric(filterPlant(db.risk_profile), selMonth, 'month'));
-  renderGridTable(selMonth);
-  renderInventoryTable();
-  renderAuditTable(selMonth);
-  renderPlantsMaster();
-  renderCharts(selMonth, deptMap);
-}
-
-function renderPlantSummary(selMonth) {
-  const tbody = document.getElementById('plantSummaryBody');
-  tbody.innerHTML = '';
-  db.plants.forEach(p => {
-    const pRows = filterMonthGeneric(
-      db.risk_profile.filter(r => String(r.plant || '').trim().toUpperCase() === p.plant_code.toUpperCase()),
-      selMonth,
-      'month'
-    );
-    let prevT = 0, newT = 0, rSum = 0, aSum = 0, gSum = 0;
-    pRows.forEach(r => {
-      prevT += Number(r.prev_red||0) + Number(r.prev_amber||0) + Number(r.prev_green||0);
-      newT += Number(r.new_red||0) + Number(r.new_amber||0) + Number(r.new_green||0);
-      const c = calcProfileRow(r);
-      rSum += c.currR; aSum += c.currA; gSum += c.currG;
+    ["ImageURL2", "ImageURL3", "ImageURL4", "ImageURL5", "Image1", "Image2", "Image3", "Image4", "Image5"].forEach(col => {
+        if (project[col] && String(project[col]).trim()) {
+            urls.push(String(project[col]).trim());
+        }
     });
 
-    if (rSum + aSum + gSum === 0) {
-      const gRows = filterMonthGeneric(
-        db.risk_grid.filter(g => String(g.plant || '').trim().toUpperCase() === p.plant_code.toUpperCase()),
-        selMonth,
-        'date'
-      );
-      gRows.forEach(g => {
-        const b = scoreBand(Number(g.riv_i || 0) * Number(g.riv_l || 0));
-        if (b.label === 'Red') rSum += 1;
-        else if (b.label === 'Amber') aSum += 1;
-        else gSum += 1;
-      });
+    return [...new Set(urls)].slice(0, 5);
+}
+
+function splitTechnologies(techStr = "") {
+    return String(techStr)
+        .split(/[,/|]+/)
+        .map(t => t.trim())
+        .filter(Boolean);
+}
+
+/* Request Similar Solution Preset */
+function requestSimilarSolution(projectName, tech) {
+    closeProjectModal();
+    const msgBox = document.getElementById("message");
+    const techNote = tech ? ` (${tech})` : "";
+    msgBox.value = `Hi Hasitha, I'm interested in a solution similar to "${projectName}"${techNote}. Let's discuss requirements and timeline.`;
+    clearFieldError("message");
+    document.getElementById("contact").scrollIntoView({ behavior: "smooth" });
+    setTimeout(() => msgBox.focus(), 350);
+}
+
+(function checkSimilarQuery() {
+    const qParams = new URLSearchParams(window.location.search);
+    const similarName = (qParams.get("similar") || "").trim();
+    const similarTech = (qParams.get("tech") || "").trim();
+    if (similarName) {
+        window.addEventListener("DOMContentLoaded", () => {
+            requestSimilarSolution(similarName, similarTech);
+        });
+    }
+})();
+
+/* Per-Card Slideshow */
+function setCardSlide(projIdx, targetSlideIdx) {
+    const state = cardSlideStates[projIdx];
+    if (!state || !state.images.length) return;
+
+    state.index = (targetSlideIdx + state.images.length) % state.images.length;
+    const imgEl = document.getElementById(`cardImg-${projIdx}`);
+    const counterEl = document.getElementById(`cardCounter-${projIdx}`);
+    const dotsWrap = document.getElementById(`cardDots-${projIdx}`);
+
+    if (imgEl) {
+        imgEl.classList.add("fade");
+        setTimeout(() => {
+            imgEl.src = state.images[state.index];
+            imgEl.classList.remove("fade");
+        }, 120);
     }
 
-    tbody.innerHTML += `
-      <tr>
-        <td><span class="badge badge-plant">${p.plant_code}</span></td>
-        <td><strong>${p.plant_name}</strong></td>
-        <td>${p.cluster}</td>
-        <td>${p.location}</td>
-        <td class="num">${prevT}</td>
-        <td class="num">+${newT}</td>
-        <td class="num"><span class="badge badge-red">${rSum}</span></td>
-        <td class="num"><span class="badge badge-amber">${aSum}</span></td>
-        <td class="num"><span class="badge badge-green">${gSum}</span></td>
-        <td class="num"><strong>${rSum + aSum + gSum}</strong></td>
-        <td><button class="btn btn-sm btn-outline" onclick="document.getElementById('plantSelect').value='${p.plant_code}'; onPlantChange();">Open Plant</button></td>
-      </tr>
-    `;
-  });
-}
-
-function renderProfileTable(rows) {
-  const tbody = document.getElementById('profileTableBody');
-  tbody.innerHTML = '';
-  rows.forEach(r => {
-    const c = calcProfileRow(r);
-    tbody.innerHTML += `
-      <tr>
-        <td><span class="badge badge-plant">${r.plant}</span></td>
-        <td>${normalizeMonthStr(r.month)}</td>
-        <td><strong>${r.dept}</strong></td>
-        <td class="num">${r.prev_red||0}</td><td class="num">${r.prev_amber||0}</td><td class="num">${r.prev_green||0}</td>
-        <td class="num">${r.new_red||0}</td><td class="num">${r.new_amber||0}</td><td class="num">${r.new_green||0}</td>
-        <td class="num">${r.red_to_amber||0}</td><td class="num">${r.red_to_green||0}</td><td class="num">${r.amber_to_green||0}</td>
-        <td class="num">${r.green_to_amber||0}</td><td class="num">${r.green_to_red||0}</td><td class="num">${r.amber_to_red||0}</td>
-        <td class="num"><span class="badge badge-red">${c.currR}</span></td>
-        <td class="num"><span class="badge badge-amber">${c.currA}</span></td>
-        <td class="num"><span class="badge badge-green">${c.currG}</span></td>
-        <td class="num"><strong>${c.total}</strong></td>
-      </tr>
-    `;
-  });
-}
-
-function renderGridTable(selMonth) {
-  const tbody = document.getElementById('gridTableBody');
-  tbody.innerHTML = '';
-  const rows = filterMonthGeneric(filterPlant(db.risk_grid), selMonth, 'date');
-  rows.forEach(g => {
-    const rivScore = Number(g.riv_i) * Number(g.riv_l);
-    const rivB = scoreBand(rivScore);
-    let mivHtml = '<span style="color:var(--text-muted)">Pending</span>';
-    if (g.miv_i && g.miv_l) {
-      const mivScore = Number(g.miv_i) * Number(g.miv_l);
-      const mivB = scoreBand(mivScore);
-      mivHtml = `<span class="badge ${mivB.cls}">${mivScore} (${mivB.label})</span>`;
-    }
-    tbody.innerHTML += `
-      <tr>
-        <td><span class="badge badge-plant">${g.plant}</span></td>
-        <td>#${g.id}</td><td>${formatDateClean(g.date)}</td><td>${g.dept}</td><td>${g.event}</td>
-        <td><span class="badge ${rivB.cls}">${rivScore} (${rivB.label})</span></td>
-        <td>${g.mitigation}</td><td>${mivHtml}</td><td>${g.status}</td>
-        <td><button class="btn btn-sm btn-outline" onclick="verifyMiv('${g.plant}', ${g.id})">Verify MIV</button></td>
-      </tr>
-    `;
-  });
-}
-
-function renderInventoryTable() {
-  const tbody = document.getElementById('inventoryTableBody');
-  tbody.innerHTML = '';
-  filterPlant(db.inventory).forEach(item => {
-    const stCls = item.status === 'Done' ? 'badge-green' : (item.status === 'TB Review' ? 'badge-amber' : 'badge-red');
-    tbody.innerHTML += `
-      <tr>
-        <td><span class="badge badge-plant">${item.plant}</span></td>
-        <td><strong>${item.id}</strong></td><td>${item.floor} - ${item.location}</td>
-        <td>${item.dept}</td><td>${item.owner}</td><td>${item.scope}</td><td>${item.priority}</td>
-        <td><span class="badge ${stCls}">${item.status}</span></td>
-        <td><button class="btn btn-sm btn-outline" onclick="cycleInvStatus('${item.plant}', '${item.id}')">Next Status</button></td>
-      </tr>
-    `;
-  });
-}
-
-function renderAuditTable(selMonth) {
-  const tbody = document.getElementById('auditTableBody');
-  tbody.innerHTML = '';
-  const rows = filterMonthGeneric(filterPlant(db.ra3w), selMonth, 'date');
-  rows.forEach(a => {
-    const cls = a.status === 'Closed' ? 'badge-green' : 'badge-amber';
-    tbody.innerHTML += `
-      <tr>
-        <td><span class="badge badge-plant">${a.plant}</span></td>
-        <td>#${a.id}</td><td>${formatDateClean(a.date)}</td><td>${a.audit_type}</td><td>${a.location}</td>
-        <td>${a.description}</td><td>${a.action}</td><td>${a.who}</td><td>${formatDateClean(a.target_date)}</td>
-        <td><span class="badge ${cls}">${a.status}</span></td>
-        <td><button class="btn btn-sm btn-outline" onclick="toggleAudit('${a.plant}', ${a.id})">Toggle</button></td>
-      </tr>
-    `;
-  });
-}
-
-function renderPlantsMaster() {
-  const tbody = document.getElementById('plantsMasterBody');
-  tbody.innerHTML = '';
-  db.plants.forEach(p => {
-    tbody.innerHTML += `
-      <tr>
-        <td><span class="badge badge-plant">${p.plant_code}</span></td>
-        <td><strong>${p.plant_name}</strong></td><td>${p.cluster}</td><td>${p.location}</td><td>${p.ohs_lead}</td>
-        <td><span class="badge badge-green">${p.status}</span></td>
-      </tr>
-    `;
-  });
-}
-
-function renderCharts(selMonth, deptMap) {
-  const labels = db.plants.map(p => p.plant_code);
-  const redData = [], amberData = [], greenData = [];
-
-  db.plants.forEach(p => {
-    const pRows = filterMonthGeneric(
-      db.risk_profile.filter(r => String(r.plant || '').trim().toUpperCase() === p.plant_code.toUpperCase()),
-      selMonth,
-      'month'
-    );
-    let rS = 0, aS = 0, gS = 0;
-    pRows.forEach(r => { const c = calcProfileRow(r); rS += c.currR; aS += c.currA; gS += c.currG; });
-
-    if (rS + aS + gS === 0) {
-      const gRows = filterMonthGeneric(
-        db.risk_grid.filter(g => String(g.plant || '').trim().toUpperCase() === p.plant_code.toUpperCase()),
-        selMonth,
-        'date'
-      );
-      gRows.forEach(g => {
-        const b = scoreBand(Number(g.riv_i || 0) * Number(g.riv_l || 0));
-        if (b.label === 'Red') rS += 1;
-        else if (b.label === 'Amber') aS += 1;
-        else gS += 1;
-      });
+    if (counterEl) {
+        counterEl.innerText = `${state.index + 1} / ${state.images.length}`;
     }
 
-    redData.push(rS); amberData.push(aS); greenData.push(gS);
-  });
-
-  if (plantChart) plantChart.destroy();
-  plantChart = new Chart(document.getElementById('plantComparisonChart'), {
-    type: 'bar',
-    data: {
-      labels,
-      datasets: [
-        { label: 'Red (High)', data: redData, backgroundColor: '#ef4444' },
-        { label: 'Amber (Med)', data: amberData, backgroundColor: '#f59e0b' },
-        { label: 'Green (Low)', data: greenData, backgroundColor: '#10b981' }
-      ]
-    },
-    options: {
-      responsive: true, maintainAspectRatio: false,
-      plugins: { title: { display: true, text: 'Risk Profile Comparison Across Plants', color: '#f8fafc' }, legend: { labels: { color: '#cbd5e1' } } },
-      scales: { x: { stacked: true, ticks: { color: '#94a3b8' } }, y: { stacked: true, ticks: { color: '#94a3b8' } } }
+    if (dotsWrap) {
+        [...dotsWrap.children].forEach((dot, i) => {
+            dot.classList.toggle("active", i === state.index);
+        });
     }
-  });
+}
 
-  if (deptChart) deptChart.destroy();
-  deptChart = new Chart(document.getElementById('deptBreakdownChart'), {
-    type: 'doughnut',
-    data: {
-      labels: Object.keys(deptMap),
-      datasets: [{ data: Object.values(deptMap), backgroundColor: ['#38bdf8', '#10b981', '#f59e0b', '#ef4444', '#a855f7', '#ec4899', '#64748b'] }]
-    },
-    options: {
-      responsive: true, maintainAspectRatio: false,
-      plugins: { title: { display: true, text: 'Active Risks by Department (' + getSelectedPlant() + ')', color: '#f8fafc' }, legend: { position: 'right', labels: { color: '#cbd5e1' } } }
+function stepCardSlide(event, projIdx, delta) {
+    event.stopPropagation();
+    const state = cardSlideStates[projIdx];
+    if (!state || !state.images.length) return;
+    setCardSlide(projIdx, state.index + delta);
+}
+
+function selectCardDot(event, projIdx, dotIdx) {
+    event.stopPropagation();
+    setCardSlide(projIdx, dotIdx);
+}
+
+function startCardSlideshows() {
+    clearInterval(cardAutoTimer);
+    cardAutoTimer = setInterval(() => {
+        Object.keys(cardSlideStates).forEach(key => {
+            const idx = Number(key);
+            const state = cardSlideStates[idx];
+            if (state && state.images.length > 1) {
+                setCardSlide(idx, state.index + 1);
+            }
+        });
+    }, 3500);
+}
+
+/* Filter & Search */
+function buildFilterButtons(projects) {
+    const filterBar = document.getElementById("techFilterBar");
+    const techSet = new Set();
+
+    projects.forEach(p => {
+        splitTechnologies(p.Technology || "").forEach(t => techSet.add(t));
+    });
+
+    const sortedTechs = [...techSet].sort((a, b) => a.localeCompare(b));
+
+    let html = `<button type="button" class="filter-btn ${selectedTech === "ALL" ? "active" : ""}" data-tech="ALL" onclick="handleFilterButtonClick(this)">All</button>`;
+
+    sortedTechs.forEach(tech => {
+        const isActive = selectedTech.toLowerCase() === tech.toLowerCase();
+        html += `<button type="button" class="filter-btn ${isActive ? "active" : ""}" data-tech="${escapeHtml(tech)}" onclick="handleFilterButtonClick(this)">${escapeHtml(tech)}</button>`;
+    });
+
+    filterBar.innerHTML = html;
+}
+
+function handleFilterButtonClick(btn) {
+    const tech = btn.getAttribute("data-tech") || "ALL";
+    selectTechFilter(tech);
+}
+
+function selectTechFilter(tech) {
+    selectedTech = tech;
+    document.querySelectorAll("#techFilterBar .filter-btn").forEach(btn => {
+        const btnTech = btn.getAttribute("data-tech") || "";
+        btn.classList.toggle("active", btnTech.toLowerCase() === tech.toLowerCase());
+    });
+    applyProjectFilters();
+}
+
+function resetProjectFilters() {
+    selectedTech = "ALL";
+    document.getElementById("projectSearch").value = "";
+    selectTechFilter("ALL");
+}
+
+function applyProjectFilters() {
+    const query = (document.getElementById("projectSearch").value || "").trim().toLowerCase();
+
+    const filteredItems = loadedProjectsData
+        .map((project, originalIdx) => ({ project, originalIdx }))
+        .filter(({ project }) => {
+            const name = (project.ProjectName || "").toLowerCase();
+            const tech = (project.Technology || "").toLowerCase();
+            const overview = (project["Project Overview"] || "").toLowerCase();
+
+            const techMatch =
+                selectedTech === "ALL" ||
+                splitTechnologies(project.Technology || "").some(
+                    t => t.toLowerCase() === selectedTech.toLowerCase()
+                );
+
+            const searchMatch =
+                !query ||
+                name.includes(query) ||
+                tech.includes(query) ||
+                overview.includes(query);
+
+            return techMatch && searchMatch;
+        });
+
+    renderProjectsGrid(filteredItems);
+}
+
+function renderProjectsGrid(items) {
+    const projectsContainer = document.getElementById("projectsContainer");
+    const countEl = document.getElementById("projectResultCount");
+
+    countEl.innerText = `Showing ${items.length} of ${loadedProjectsData.length} project${loadedProjectsData.length === 1 ? "" : "s"}`;
+
+    if (!items.length) {
+        projectsContainer.innerHTML = `
+        <div class="empty-state">
+            <h3>No Matching Projects Found</h3>
+            <p style="margin:8px 0 16px;color:#94a3b8;">Try another keyword or reset the technology filter.</p>
+            <button type="button" class="btn" onclick="resetProjectFilters()">Show All Projects</button>
+        </div>`;
+        return;
     }
-  });
+
+    projectsContainer.innerHTML = "";
+
+    items.forEach(({ project, originalIdx }, displayIdx) => {
+        const name = (project.ProjectName || "Untitled Project").trim();
+        const tech = (project.Technology || "Automation").trim();
+        const overview = (project["Project Overview"] || "").trim();
+        const projectUrl = (project.ProjectURL || "").trim();
+        const featured = isFeaturedProject(project);
+        const images = cardSlideStates[originalIdx]?.images || [];
+        const summaryText = overview || "Click card or View Project to explore full solution details and slideshow.";
+        const detailsUrl = `project.html?project=${encodeURIComponent(name)}`;
+
+        let sliderHtml = "";
+        if (images.length > 0) {
+            const hasMultiple = images.length > 1;
+            const currentSlideIdx = cardSlideStates[originalIdx]?.index || 0;
+            const dotsHtml = hasMultiple
+                ? `<div class="card-slide-dots" id="cardDots-${originalIdx}">${
+                    images.map((_, dIdx) =>
+                        `<button type="button" class="card-dot ${dIdx === currentSlideIdx ? "active" : ""}" onclick="selectCardDot(event, ${originalIdx}, ${dIdx})" aria-label="Slide ${dIdx + 1}"></button>`
+                    ).join("")
+                }</div>`
+                : "";
+
+            const navHtml = hasMultiple
+                ? `<button type="button" class="card-slide-btn prev" onclick="stepCardSlide(event, ${originalIdx}, -1)" aria-label="Previous image">‹</button>
+                   <button type="button" class="card-slide-btn next" onclick="stepCardSlide(event, ${originalIdx}, 1)" aria-label="Next image">›</button>`
+                : "";
+
+            const featuredRibbonHtml = featured
+                ? `<span class="featured-ribbon">⭐ Featured</span>`
+                : "";
+
+            sliderHtml = `
+            <div class="card-slider">
+                ${featuredRibbonHtml}
+                <img id="cardImg-${originalIdx}" src="${escapeHtml(images[currentSlideIdx])}" alt="${escapeHtml(name)}">
+                <span class="card-slide-badge" id="cardCounter-${originalIdx}">${currentSlideIdx + 1} / ${images.length}</span>
+                ${navHtml}
+                ${dotsHtml}
+            </div>`;
+        }
+
+        const inlineFeaturedHtml = (featured && images.length === 0)
+            ? `<span class="featured-inline-pill">⭐ Featured</span>`
+            : "";
+
+        const liveBtnHtml = projectUrl
+            ? `<a href="${escapeHtml(projectUrl)}" target="_blank" rel="noopener" class="btn-ghost" onclick="event.stopPropagation()">Live App ↗</a>`
+            : "";
+
+        projectsContainer.innerHTML += `
+        <div class="project ${featured ? "featured" : ""}" onclick="openProjectModal(${originalIdx})" title="Click to quick preview">
+            ${sliderHtml}
+            <div class="project-body">
+                <div>
+                    <div class="project-top">
+                        <span class="project-index">PROJECT #${String(displayIdx + 1).padStart(2, "0")}</span>
+                        <div class="project-top-right">
+                            ${inlineFeaturedHtml}
+                            <span class="tech-badge">${escapeHtml(tech)}</span>
+                        </div>
+                    </div>
+                    <div class="project-content">
+                        <h3>${escapeHtml(name)}</h3>
+                        <p class="project-summary">${escapeHtml(summaryText)}</p>
+                    </div>
+                </div>
+
+                <div class="project-actions">
+                    <a href="${detailsUrl}" class="btn" onclick="event.stopPropagation()">View Project</a>
+                    <button type="button" class="btn-ghost" onclick="event.stopPropagation(); openProjectModal(${originalIdx})">Quick Preview</button>
+                    ${liveBtnHtml}
+                </div>
+            </div>
+        </div>
+        `;
+    });
 }
 
-function switchTab(id, btn) {
-  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-  document.querySelectorAll('nav.tabs button').forEach(b => b.classList.remove('active'));
-  document.getElementById('view-' + id).classList.add('active');
-  btn.classList.add('active');
-}
-function openModal(id) { document.getElementById(id).classList.add('open'); }
-function closeModal(id) { document.getElementById(id).classList.remove('open'); }
-function openIntakeModal() { populatePlantDropdowns(); openModal('intakeModal'); }
-function openTransitionModal() { populatePlantDropdowns(); openModal('transModal'); }
-function openAuditModal() { populatePlantDropdowns(); openModal('auditModal'); }
+/* Counter Animation */
+function animateCounter(counter) {
+    const target = +(counter.getAttribute("data-target") || counter.innerText || 0);
+    counter.innerText = "0";
 
-function addNewPlant() {
-  const code = document.getElementById('newPlantCode').value.trim().toUpperCase();
-  const name = document.getElementById('newPlantName').value.trim();
-  const cluster = document.getElementById('newPlantCluster').value.trim() || 'General';
-  const loc = document.getElementById('newPlantLoc').value.trim();
-  const lead = document.getElementById('newPlantLead').value.trim();
-  if (!code || !name) return alert('Plant Code and Name required.');
-  if (db.plants.some(p => p.plant_code === code)) return alert('Plant code exists.');
+    const update = () => {
+        const current = +counter.innerText;
+        const increment = Math.max(target / 40, 1);
 
-  db.plants.push({ plant_code: code, plant_name: name, cluster, location: loc, ohs_lead: lead, status: 'Active' });
-  const curMonth = getSelectedMonth() || '2026-12';
-  ['Manufacturing', 'Cutting', 'Engineering', 'Warehouse', 'Administration', 'OHS', 'HR'].forEach(d => {
-    db.risk_profile.push({ plant: code, month: curMonth, dept: d, prev_red:0, prev_amber:0, prev_green:0, new_red:0, new_amber:0, new_green:0, red_to_amber:0, red_to_green:0, amber_to_green:0, green_to_amber:0, green_to_red:0, amber_to_red:0 });
-  });
-  saveLocal(); populatePlantDropdowns(); renderAll(); closeModal('plantModal');
-  postToGas({ action: 'addPlant', plant_code: code, plant_name: name, cluster, location: loc, ohs_lead: lead, month: curMonth });
-}
-
-function submitIntake() {
-  const plant = document.getElementById('inPlant').value;
-  const dept = document.getElementById('inDept').value;
-  const floor = document.getElementById('inFloor').value;
-  const location = document.getElementById('inLocation').value || 'General Area';
-  const scope = document.getElementById('inScope').value || 'New Process';
-  const owner = document.getElementById('inOwner').value || 'Dept Lead';
-  const imp = Number(document.getElementById('inImpact').value);
-  const lik = Number(document.getElementById('inLikelihood').value);
-  const mit = document.getElementById('inMitigation').value || 'Standard SOP & PPE';
-  const score = imp * lik;
-  const band = scoreBand(score);
-  const curMonth = getSelectedMonth() || '2026-12';
-
-  const newId = `${plant}-RA-${String(db.inventory.filter(x => x.plant === plant).length + 1).padStart(2, '0')}`;
-  const item = { plant, id: newId, floor, location, dept, owner, type: 'Process/Machine', scope, priority: band.label === 'Red' ? 'High' : 'Medium', status: 'Done', year: 2026 };
-  db.inventory.push(item);
-
-  let prof = db.risk_profile.find(r => r.plant === plant && normalizeMonthStr(r.month) === curMonth && r.dept === dept);
-  if (!prof) {
-    prof = { plant, month: curMonth, dept, prev_red:0, prev_amber:0, prev_green:0, new_red:0, new_amber:0, new_green:0, red_to_amber:0, red_to_green:0, amber_to_green:0, green_to_amber:0, green_to_red:0, amber_to_red:0 };
-    db.risk_profile.push(prof);
-  }
-  prof['new_' + band.label.toLowerCase()] = Number(prof['new_' + band.label.toLowerCase()] || 0) + 1;
-
-  let gridItem = null;
-  if (score >= 6) {
-    gridItem = {
-      plant, id: db.risk_grid.length + 1, date: new Date().toISOString().slice(0,10),
-      dept, category: scope, event: `${scope} (${location}) - Initial Risk ${score}`,
-      riv_i: imp, riv_l: lik, mitigation: mit, who: owner, when: '2026-05-30',
-      miv_i: '', miv_l: '', status: band.label === 'Red' ? 'Escalated - Action Open' : 'In Progress'
+        if (current < target) {
+            counter.innerText = Math.min(Math.ceil(current + increment), target);
+            setTimeout(update, 25);
+        } else {
+            counter.innerText = target;
+        }
     };
-    db.risk_grid.push(gridItem);
-  }
 
-  saveLocal(); renderAll(); closeModal('intakeModal');
-  postToGas({ action: 'addInventoryAndRisk', item, syncProfile: true, bandColor: band.label, month: curMonth, gridItem });
+    update();
 }
 
-function submitTransition() {
-  const plant = document.getElementById('trPlant').value;
-  const dept = document.getElementById('trDept').value;
-  const type = document.getElementById('trType').value;
-  const count = Number(document.getElementById('trCount').value || 1);
-  const curMonth = getSelectedMonth() || '2026-12';
+/* Load Projects From Google Sheet & Sort Featured First */
+async function loadProjects() {
+    const projectsContainer = document.getElementById("projectsContainer");
+    projectsContainer.innerHTML = "<p>Loading Projects...</p>";
 
-  let prof = db.risk_profile.find(r => r.plant === plant && normalizeMonthStr(r.month) === curMonth && r.dept === dept);
-  if (!prof) {
-    prof = { plant, month: curMonth, dept, prev_red:0, prev_amber:0, prev_green:0, new_red:0, new_amber:0, new_green:0, red_to_amber:0, red_to_green:0, amber_to_green:0, green_to_amber:0, green_to_red:0, amber_to_red:0 };
-    db.risk_profile.push(prof);
-  }
+    try {
+        const response = await fetch(SHEET_API);
+        const data = await response.json();
+        const validRows = Array.isArray(data)
+            ? data.filter(row => (row.ProjectName || "").trim() !== "")
+            : [];
 
-  prof[type] = Number(prof[type] || 0) + count;
-  prof.prev_red = Number(prof.prev_red || 0);
-  prof.prev_amber = Number(prof.prev_amber || 0);
-  prof.prev_green = Number(prof.prev_green || 0);
+        loadedProjectsData = validRows.sort((a, b) => {
+            const aFeat = isFeaturedProject(a) ? 1 : 0;
+            const bFeat = isFeaturedProject(b) ? 1 : 0;
+            return bFeat - aFeat;
+        });
 
-  function shiftBandLocal(srcPrevKey, srcNewKey, dstPrevKey, qty) {
-    let rem = qty;
-    const fromNew = Math.min(rem, Math.max(0, Number(prof[srcNewKey] || 0)));
-    prof[srcNewKey] = Math.max(0, Number(prof[srcNewKey] || 0) - fromNew);
-    rem -= fromNew;
-    const fromPrev = Math.min(rem, Math.max(0, Number(prof[srcPrevKey] || 0)));
-    prof[srcPrevKey] = Math.max(0, Number(prof[srcPrevKey] || 0) - fromPrev);
-    rem -= fromPrev;
-    const shifted = qty - rem;
-    prof[dstPrevKey] = Math.max(0, Number(prof[dstPrevKey] || 0) + shifted);
-    prof[type] = Math.max(0, Number(prof[type] || 0) - shifted);
-  }
+        Object.keys(cardSlideStates).forEach(k => delete cardSlideStates[k]);
+        loadedProjectsData.forEach((project, idx) => {
+            cardSlideStates[idx] = {
+                images: getProjectImages(project),
+                index: 0
+            };
+        });
 
-  if (type === 'green_to_amber') shiftBandLocal('prev_green', 'new_green', 'prev_amber', count);
-  else if (type === 'green_to_red') shiftBandLocal('prev_green', 'new_green', 'prev_red', count);
-  else if (type === 'red_to_amber') shiftBandLocal('prev_red', 'new_red', 'prev_amber', count);
-  else if (type === 'red_to_green') shiftBandLocal('prev_red', 'new_red', 'prev_green', count);
-  else if (type === 'amber_to_green') shiftBandLocal('prev_amber', 'new_amber', 'prev_green', count);
-  else if (type === 'amber_to_red') shiftBandLocal('prev_amber', 'new_amber', 'prev_red', count);
-
-  saveLocal(); renderAll(); closeModal('transModal');
-  postToGas({ action: 'logTransition', plant, month: curMonth, dept, transitionType: type, count });
+        buildFilterButtons(loadedProjectsData);
+        applyProjectFilters();
+        startCardSlideshows();
+    } catch (error) {
+        projectsContainer.innerHTML = "<p>Unable to load projects.</p>";
+        console.error(error);
+    }
 }
 
-function rolloverMonth() {
-  const plant = getSelectedPlant();
-  if (plant === 'ALL') return alert('Select a specific Plant before rolling over month.');
-  const fromMonth = getSelectedMonth();
-  if (!fromMonth) return alert('Select a specific Month in the month picker first.');
-  const [y, m] = fromMonth.split('-').map(Number);
-  const nextDate = new Date(y, m, 1);
-  const toMonth = `${nextDate.getFullYear()}-${String(nextDate.getMonth() + 1).padStart(2, '0')}`;
+/* Quick Preview Modal */
+function openProjectModal(index) {
+    const project = loadedProjectsData[index];
+    if (!project) return;
 
-  const rows = db.risk_profile.filter(r => r.plant === plant && normalizeMonthStr(r.month) === fromMonth);
-  if (!rows.length) return alert('No records in ' + fromMonth);
-  rows.forEach(r => {
-    const c = calcProfileRow(r);
-    db.risk_profile.push({
-      plant, month: toMonth, dept: r.dept,
-      prev_red: c.currR, prev_amber: c.currA, prev_green: c.currG,
-      new_red:0, new_amber:0, new_green:0, red_to_amber:0, red_to_green:0, amber_to_green:0, green_to_amber:0, green_to_red:0, amber_to_red:0
-    });
-  });
-  document.getElementById('monthSelect').value = toMonth;
-  saveLocal(); renderAll();
-  postToGas({ action: 'rolloverMonth', plant, fromMonth, toMonth });
+    const name = (project.ProjectName || "Untitled Project").trim();
+    const tech = (project.Technology || "Automation").trim();
+    const overview = (project["Project Overview"] || "No additional overview provided.").trim();
+    const projectUrl = (project.ProjectURL || "").trim();
+    const featured = isFeaturedProject(project);
+
+    document.getElementById("modalTech").innerText = tech;
+    document.getElementById("modalFeaturedBadge").style.display = featured ? "inline-flex" : "none";
+    document.getElementById("modalTitle").innerText = name;
+    document.getElementById("modalOverview").innerText = overview;
+    document.getElementById("modalFullLink").href = `project.html?project=${encodeURIComponent(name)}`;
+    document.getElementById("modalRequestBtn").onclick = () => requestSimilarSolution(name, tech);
+
+    const liveLinkEl = document.getElementById("modalLiveLink");
+    if (projectUrl) {
+        liveLinkEl.href = projectUrl;
+        liveLinkEl.style.display = "inline-block";
+    } else {
+        liveLinkEl.style.display = "none";
+    }
+
+    document.getElementById("projectModal").classList.add("active");
 }
 
-function submitGrid() {
-  const plant = document.getElementById('grPlant').value;
-  const dept = document.getElementById('grDept').value;
-  const event = document.getElementById('grEvent').value;
-  const riv_i = Number(document.getElementById('grRivI').value);
-  const riv_l = Number(document.getElementById('grRivL').value);
-  const mitigation = document.getElementById('grMit').value;
-  const who = document.getElementById('grWho').value;
-  const when = document.getElementById('grWhen').value;
-  if (!event) return alert('Enter hazard event');
-
-  const g = { plant, id: db.risk_grid.length + 1, date: new Date().toISOString().slice(0,10), dept, event, riv_i, riv_l, mitigation, who, when, miv_i: '', miv_l: '', status: 'In Progress' };
-  db.risk_grid.push(g);
-  saveLocal(); renderAll(); closeModal('gridModal');
-  postToGas({ action: 'logTransition', plant, month: getSelectedMonth() || '2026-12', dept, transitionType: 'new_amber', count: 0, gridItem: g });
+function closeProjectModal() {
+    document.getElementById("projectModal").classList.remove("active");
 }
 
-function verifyMiv(plant, id) {
-  const g = db.risk_grid.find(x => x.plant === plant && Number(x.id) === Number(id));
-  if (!g) return;
-  g.miv_i = 1; g.miv_l = 2; g.status = 'Controls Verified';
-  saveLocal(); renderAll();
-  postToGas({ action: 'updateGridMIV', plant, id, mitigation: g.mitigation, miv_i: 1, miv_l: 2, status: 'Controls Verified' });
+function closeModalOnBackdrop(e) {
+    if (e.target.id === "projectModal") {
+        closeProjectModal();
+    }
 }
 
-function cycleInvStatus(plant, id) {
-  const item = db.inventory.find(x => x.plant === plant && x.id === id);
-  if (!item) return;
-  const order = ['Not Done', 'TB Review', 'Done'];
-  item.status = order[(order.indexOf(item.status) + 1) % order.length];
-  saveLocal(); renderAll();
-  postToGas({ action: 'updateInventoryStatus', plant, id, status: item.status });
+/* Feedback Modal & Approved Sheet Loader */
+function openFeedbackModal() {
+    const statusBox = document.getElementById("feedbackModalStatus");
+    statusBox.className = "form-feedback";
+    statusBox.innerText = "";
+    document.getElementById("feedbackModal").classList.add("active");
+    setTimeout(() => document.getElementById("fbName").focus(), 100);
 }
 
-function submitAudit() {
-  const plant = document.getElementById('auPlant').value;
-  const a = {
-    plant, id: db.ra3w.length + 1, month: 'December', date: new Date().toISOString().slice(0,10),
-    audit_type: document.getElementById('auType').value,
-    location: document.getElementById('auLoc').value,
-    observed_by: document.getElementById('auObsBy').value,
-    description: document.getElementById('auDesc').value,
-    action: document.getElementById('auAction').value,
-    who: document.getElementById('auWho').value,
-    target_date: document.getElementById('auWhen').value,
-    status: 'Pending'
-  };
-  db.ra3w.push(a);
-  saveLocal(); renderAll(); closeModal('auditModal');
-  postToGas({ action: 'addAudit', audit: a });
+function closeFeedbackModal() {
+    document.getElementById("feedbackModal").classList.remove("active");
 }
 
-function toggleAudit(plant, id) {
-  const a = db.ra3w.find(x => x.plant === plant && Number(x.id) === Number(id));
-  if (!a) return;
-  a.status = a.status === 'Pending' ? 'Closed' : 'Pending';
-  saveLocal(); renderAll();
-  postToGas({ action: 'toggleAuditStatus', plant, id, status: a.status });
+function closeFeedbackModalOnBackdrop(e) {
+    if (e.target.id === "feedbackModal") {
+        closeFeedbackModal();
+    }
 }
 
-init();
+async function submitFeedback(e) {
+    e.preventDefault();
+    const nameEl = document.getElementById("fbName");
+    const roleEl = document.getElementById("fbRole");
+    const ratingEl = document.getElementById("fbRating");
+    const msgEl = document.getElementById("fbMessage");
+    const btnEl = document.getElementById("fbSubmitBtn");
+    const statusBox = document.getElementById("feedbackModalStatus");
+
+    const name = nameEl.value.trim();
+    const role = roleEl.value.trim();
+    const rating = Number(ratingEl.value || 5);
+    const feedback = msgEl.value.trim();
+
+    if (!name || !feedback) {
+        statusBox.className = "form-feedback show error";
+        statusBox.innerText = "Please enter your name and feedback message.";
+        return;
+    }
+
+    btnEl.disabled = true;
+    btnEl.innerText = "Submitting...";
+
+    try {
+        await fetch(GAS_URL, {
+            method: "POST",
+            body: JSON.stringify({
+                type: "feedback",
+                name,
+                role,
+                rating,
+                feedback
+            })
+        });
+
+        statusBox.className = "form-feedback show success";
+        statusBox.innerText = "Thank you! Your feedback has been submitted and sent for review.";
+        nameEl.value = "";
+        roleEl.value = "";
+        msgEl.value = "";
+        ratingEl.value = "5";
+    } catch (err) {
+        statusBox.className = "form-feedback show error";
+        statusBox.innerText = "Could not submit feedback right now. Please try again later.";
+        console.error(err);
+    } finally {
+        btnEl.disabled = false;
+        btnEl.innerText = "Submit Feedback";
+    }
+}
+
+async function loadApprovedFeedbacks() {
+    const grid = document.getElementById("testimonialsGrid");
+    if (!grid) return;
+
+    try {
+        const res = await fetch(FEEDBACK_API);
+        const rows = await res.json();
+        if (!Array.isArray(rows)) return;
+
+        const approved = rows.filter(r => {
+            const status = String(r.Approved || "").trim().toLowerCase();
+            return ["yes", "true", "1", "approved"].includes(status) && (r.Feedback || "").trim() !== "";
+        });
+
+        approved.forEach(item => {
+            const name = (item.Name || "Client / Colleague").trim();
+            const role = (item.Role || "Verified Feedback").trim();
+            const text = (item.Feedback || "").trim();
+            const starsCount = Math.min(Math.max(Number(item.Rating || 5) || 5, 1), 5);
+            const starsStr = "★".repeat(starsCount) + "☆".repeat(5 - starsCount);
+
+            const card = document.createElement("div");
+            card.className = "testimonial-card";
+            card.innerHTML = `
+                <div>
+                    <div class="testimonial-stars">${starsStr}</div>
+                    <p class="testimonial-quote">"${escapeHtml(text)}"</p>
+                </div>
+                <div class="testimonial-author">
+                    <div class="testimonial-name">${escapeHtml(name)}</div>
+                    <div class="testimonial-role">${escapeHtml(role)}</div>
+                </div>
+            `;
+            grid.appendChild(card);
+        });
+    } catch (err) {
+        console.log("Feedback load skipped:", err);
+    }
+}
+
+/* Gemini AI Chat Popup */
+function toggleAiChatPopup() {
+    const popup = document.getElementById("aiChatPopup");
+    const isOpen = popup.classList.toggle("open");
+    if (isOpen) {
+        setTimeout(() => document.getElementById("aiChatInput").focus(), 100);
+    }
+}
+
+function askQuickQuestion(questionText) {
+    const inp = document.getElementById("aiChatInput");
+    if (!inp) return;
+    inp.value = questionText;
+    const formEl = inp.closest("form");
+    if (formEl) {
+        formEl.dispatchEvent(new Event("submit", { cancelable: true }));
+    }
+}
+
+function addAiChatBubble(role, text) {
+    const bodyEl = document.getElementById("aiChatBody");
+    const bubble = document.createElement("div");
+    bubble.className = `ai-bubble ${role === "user" ? "user" : "bot"}`;
+    bubble.innerText = text;
+    bodyEl.appendChild(bubble);
+    bodyEl.scrollTop = bodyEl.scrollHeight;
+    return bubble;
+}
+
+async function sendGeminiChat(e) {
+    e.preventDefault();
+    if (Date.now() - aiLastSent < 2000) return;
+    aiLastSent = Date.now();
+
+    const inp = document.getElementById("aiChatInput");
+    const btn = document.getElementById("aiChatSendBtn");
+    const msg = (inp.value || "").trim();
+    if (!msg) return;
+
+    inp.value = "";
+    addAiChatBubble("user", msg);
+    const botBubble = addAiChatBubble("bot", "Thinking...");
+    btn.disabled = true;
+
+    const projectSummary = Array.isArray(loadedProjectsData)
+        ? loadedProjectsData.slice(0, 12).map(p => `${p.ProjectName} (${p.Technology || "Automation"})`).join(", ")
+        : "";
+
+    try {
+        const res = await fetch(GAS_URL, {
+            method: "POST",
+            body: JSON.stringify({
+                type: "chat",
+                message: msg,
+                context: "Services: Power Apps, Power BI Dashboards, Power Automate, SharePoint Solutions, Email Automation, Business Process Automation. Live Demo: 3W Management System. Projects: " + projectSummary
+            })
+        });
+
+        const data = await res.json();
+        botBubble.innerText = data?.reply || "No response received.";
+    } catch (err) {
+        botBubble.innerText = "Unable to connect right now. Please try again.";
+        console.error(err);
+    } finally {
+        btn.disabled = false;
+    }
+}
+
+document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+        closeProjectModal();
+        closeFeedbackModal();
+        document.getElementById("aiChatPopup").classList.remove("open");
+        closeMobileMenu();
+    }
+});
+
+loadProjects();
+loadApprovedFeedbacks();
+
+/* Load Stats From Google Sheet & Animate */
+async function loadStats() {
+    const counters = document.querySelectorAll(".stat");
+
+    try {
+        const response = await fetch(STATS_API);
+        const data = await response.json();
+
+        if (data && data[0]) {
+            const map = {
+                projectsCount: data[0].Projects,
+                dashboardsCount: data[0].Dashboards,
+                automationsCount: data[0].Automations,
+                businessCount: data[0].BusinessSolutions
+            };
+
+            Object.entries(map).forEach(([id, val]) => {
+                const el = document.getElementById(id);
+                if (el && val !== undefined && val !== "") {
+                    el.setAttribute("data-target", val);
+                }
+            });
+        }
+    } catch (err) {
+        console.log(err);
+    }
+
+    counters.forEach(animateCounter);
+}
+
+loadStats();
+
+/* Admin Prompt */
+function openAdmin(e){
+    if (e) e.preventDefault();
+    closeMobileMenu();
+
+    const username = prompt("Username");
+    if(username !== "HS style"){
+        alert("Invalid Username");
+        return;
+    }
+
+    const password = prompt("Password");
+    if(password !== "HS@styles123"){
+        alert("Invalid Password");
+        return;
+    }
+
+    window.location.href = "admin.html";
+}
+
+/* Contact Form Validation & Feedback */
+function showFeedback(type, msg) {
+    const box = document.getElementById("contactFeedback");
+    box.className = `form-feedback show ${type}`;
+    box.innerText = msg;
+}
+
+function clearFieldError(fieldId) {
+    document.getElementById(fieldId).classList.remove("invalid");
+}
+
+async function sendMessage(){
+    const nameInput = document.getElementById("name");
+    const emailInput = document.getElementById("email");
+    const msgInput = document.getElementById("message");
+    const sendBtn = document.getElementById("sendMsgBtn");
+
+    const name = nameInput.value.trim();
+    const email = emailInput.value.trim();
+    const message = msgInput.value.trim();
+
+    nameInput.classList.remove("invalid");
+    emailInput.classList.remove("invalid");
+    msgInput.classList.remove("invalid");
+
+    if (!name) {
+        nameInput.classList.add("invalid");
+        nameInput.focus();
+        showFeedback("error", "Please enter your name before sending the message.");
+        return;
+    }
+
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!email || !emailPattern.test(email)) {
+        emailInput.classList.add("invalid");
+        emailInput.focus();
+        showFeedback("error", "Please enter a valid email address.");
+        return;
+    }
+
+    if (!message) {
+        msgInput.classList.add("invalid");
+        msgInput.focus();
+        showFeedback("error", "Please write your message before sending.");
+        return;
+    }
+
+    sendBtn.disabled = true;
+    sendBtn.innerText = "Sending...";
+
+    const data = {
+        type: "message",
+        name,
+        email,
+        message
+    };
+
+    try{
+        await fetch(GAS_URL, {
+            method: "POST",
+            body: JSON.stringify(data)
+        });
+
+        showFeedback("success", "Thank you! Your message has been sent successfully. We will get back to you soon.");
+        nameInput.value = "";
+        emailInput.value = "";
+        msgInput.value = "";
+    }catch(error){
+        showFeedback("error", "Something went wrong while sending your message. Please try again or contact via WhatsApp.");
+        console.log(error);
+    }finally{
+        sendBtn.disabled = false;
+        sendBtn.innerText = "Send Message";
+    }
+}
 </script>
+
 </body>
 </html>
