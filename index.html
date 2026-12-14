@@ -262,6 +262,11 @@ font-weight:bold;
 color:#00d4ff;
 }
 
+.demos-grid{
+display:grid;
+gap:28px;
+}
+
 .demo-box{
 background:linear-gradient(135deg,#0f2442,#13315c);
 border:1px solid rgba(0,212,255,.35);
@@ -1337,8 +1342,9 @@ Business Solutions
 </section>
 
 <section id="demo">
-<h2 class="section-title">Live System Demo</h2>
+<h2 class="section-title">Live System Demos</h2>
 
+<div class="demos-grid">
 <div class="demo-box">
 <div>
 <span class="demo-tag">Interactive Trial Available</span>
@@ -1359,6 +1365,30 @@ Test our live 3W observation and action-tracking web application in action. Desi
 <a href="https://hshehan36-dot.github.io/3w-management-system/" target="_blank" rel="noopener" class="btn">
 Launch 3W Demo →
 </a>
+</div>
+</div>
+
+<div class="demo-box">
+<div>
+<span class="demo-tag">Interactive Trial Available</span>
+<h3>Multi-Plant OHS Risk Profile &amp; Risk Grid System</h3>
+<p>
+Explore our live multi-plant occupational health and safety risk management application. Track monthly department risk movements (R/A/G), month-to-month rollovers, 4x4 RIV vs. MIV mitigation grids, RA inventory, and 3W walkthroughs.
+</p>
+<ul class="demo-steps">
+<li>1. Open the live system using the Risk Grid demo button</li>
+<li>2. Filter by plant or month, or view corporate roll-up analytics</li>
+<li>3. Test risk transitions, mitigation verification, and live syncing</li>
+</ul>
+</div>
+
+<div class="demo-cta-panel">
+<h4>Risk Grid System Trial</h4>
+<p>Explore the live working interface directly in your browser.</p>
+<a href="https://hshehan36-dot.github.io/OHS-Risk-Profile/" target="_blank" rel="noopener" class="btn">
+Launch Risk Grid Demo →
+</a>
+</div>
 </div>
 </div>
 </section>
@@ -2238,7 +2268,7 @@ async function sendGeminiChat(e) {
             body: JSON.stringify({
                 type: "chat",
                 message: msg,
-                context: "Services: Power Apps, Power BI Dashboards, Power Automate, SharePoint Solutions, Email Automation, Business Process Automation. Live Demo: 3W Management System. Projects: " + projectSummary
+                context: "Services: Power Apps, Power BI Dashboards, Power Automate, SharePoint Solutions, Email Automation, Business Process Automation. Live Demos: 3W Management System, OHS Risk Profile & Risk Grid System. Projects: " + projectSummary
             })
         });
 
